@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>隐私脱敏工具 v4</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  --bg:          #F4F6FB;
+  --bg2:         #ECEEF7;
+  --surface:     #FFFFFF;
+  --surface2:    #F7F8FC;
+  --border:      #E1E5F0;
+  --border2:     #C8CEDF;
+  --text:        #1A1D2E;
+  --text2:       #586080;
+  --text3:       #9EA6C4;
+
+  --blue:        #3B5BDB;
+  --blue-light:  #EEF2FF;
+  --blue-mid:    #BAC8FF;
+  --blue-hover:  #364FC7;
+
+  --green:       #2B9A3A;
+  --green-light: #EAFBEE;
+  --green-mid:   #A9E6B5;
+  --red:         #D63031;
+  --red-light:   #FFF5F5;
+  --red-mid:     #FFBDBD;
+  --yellow:      #E67700;
+  --yellow-light:#FFF9DB;
+  --yellow-mid:  #FFE066;
+  --orange:      #D9480F;
+  --purple:      #6741D9;
+  --purple-light:#F3F0FF;
+  --teal:        #0B7285;
+  --teal-light:  #E3FAFC;
+  --pink:        #C2255C;
+  --pink-light:  #FFF0F6;
+
+  --shadow-sm:  0 1px 3px rgba(26,40,100,.07), 0 1px 2px rgba(26,40,100,.04);
+  --shadow:     0 4px 14px rgba(26,40,100,.09), 0 2px 4px rgba(26,40,100,.05);
+  --shadow-lg:  0 12px 36px rgba(26,40,100,.13), 0 4px 8px rgba(26,40,100,.06);
+
+  --r:  8px;
+  --rl: 12px;
+  --rx: 16px;
+  --mono: 'JetBrains Mono', 'Courier New', monospace;
+  --sans: 'Noto Sans SC', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--sans); background: var(--bg); color: var(--text);
+       min-height: 100vh; font-size: 14px; line-height: 1.65;
+       -webkit-font-smoothing: antialiased; }
+
+/* ── 顶栏 ──────────────────────────────────── */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  height: 56px; background: var(--surface);
+  border-bottom: 1px solid var(--border); box-shadow: var(--shadow-sm);
+  display: flex; align-items: center; padding: 0 24px; gap: 14px;
+}
+.logo { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 15px; }
+.logo-mark { width: 30px; height: 30px; border-radius: 8px;
+  background: linear-gradient(135deg, #3B5BDB 0%, #6741D9 100%);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; box-shadow: 0 2px 8px rgba(59,91,219,.3); }
+.topbar-mid { flex: 1; display: flex; justify-content: center; }
+
+/* 步骤条 */
+.steps { display: flex; align-items: center; background: var(--bg);
+  border: 1px solid var(--border); border-radius: 40px; padding: 3px; }
+.sb { display: flex; align-items: center; gap: 6px;
+  padding: 5px 14px; border-radius: 30px; font-size: 12.5px; font-weight: 500;
+  cursor: pointer; color: var(--text2); border: none; background: transparent;
+  transition: all .2s; white-space: nowrap; }
+.sb:hover { color: var(--text); }
+.sb.active { background: var(--surface); color: var(--blue); box-shadow: var(--shadow-sm); }
+.sb.done   { color: var(--green); }
+.sn { width: 19px; height: 19px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10.5px; font-weight: 700; background: var(--bg2); color: var(--text2); transition: all .2s; }
+.sb.active .sn { background: var(--blue); color: #fff; }
+.sb.done   .sn { background: var(--green-light); color: var(--green); }
+.vbadge { font-size: 11px; font-family: var(--mono); color: var(--text3);
+  background: var(--bg2); padding: 2px 7px; border-radius: 20px; border: 1px solid var(--border); }
+
+/* ── 布局 ──────────────────────────────────── */
+.layout { margin-top: 56px; display: flex; min-height: calc(100vh - 56px); }
+.sidebar { width: 220px; flex-shrink: 0; background: var(--surface);
+  border-right: 1px solid var(--border); padding: 18px 10px;
+  position: sticky; top: 56px; height: calc(100vh - 56px); overflow-y: auto;
+  display: flex; flex-direction: column; }
+.sbs { font-size: 10px; font-weight: 700; color: var(--text3);
+  text-transform: uppercase; letter-spacing: 1px; padding: 12px 8px 5px; }
+.nl { display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+  border-radius: var(--r); color: var(--text2); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all .14s; border: 1px solid transparent; margin-bottom: 2px; }
+.nl:hover { background: var(--bg); color: var(--text); }
+.nl.active { background: var(--blue-light); color: var(--blue); border-color: var(--blue-mid); }
+.nl .ni { font-size: 15px; }
+.nbadge { margin-left: auto; font-family: var(--mono); font-size: 11px;
+  background: var(--bg2); color: var(--text3); padding: 1px 6px; border-radius: 10px; border: 1px solid var(--border); }
+.nbadge.on { background: var(--blue-light); color: var(--blue); border-color: var(--blue-mid); }
+.nbadge.warn { background: var(--yellow-light); color: var(--yellow); border-color: var(--yellow-mid); }
+.sb-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border);
+  font-size: 11px; color: var(--text3); text-align: center; line-height: 1.9; }
+.offline-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green); margin-right: 4px; vertical-align: middle; }
+
+/* ── 内容 ──────────────────────────────────── */
+.content { flex: 1; padding: 26px 30px; overflow-y: auto; }
+.page { display: none; animation: fu .2s ease; }
+.page.visible { display: block; }
+@keyframes fu { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:none} }
+
+/* ── 卡片 ──────────────────────────────────── */
+.card { background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--rl); box-shadow: var(--shadow-sm); margin-bottom: 18px; overflow: hidden; }
+.ch { padding: 14px 20px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 9px; }
+.ci { font-size: 16px; }
+.ct { font-weight: 600; font-size: 14px; }
+.cs { font-size: 12px; color: var(--text2); margin-left: auto; }
+.cb { padding: 20px; }
+
+/* ── 按钮 ──────────────────────────────────── */
+.btn { display: inline-flex; align-items: center; gap: 5px;
+  padding: 7px 16px; border-radius: var(--r); font-family: var(--sans);
+  font-size: 13px; font-weight: 600; cursor: pointer; transition: all .14s;
+  border: 1.5px solid transparent; white-space: nowrap; line-height: 1.4; }
+.btn:disabled { opacity: .42; cursor: not-allowed; }
+.bp  { background: var(--blue);  color: #fff;  border-color: var(--blue); }
+.bp:hover:not(:disabled) { background: var(--blue-hover); box-shadow: 0 4px 12px rgba(59,91,219,.28); }
+.bg  { background: var(--surface); color: var(--text2); border-color: var(--border2); }
+.bg:hover:not(:disabled) { background: var(--bg); color: var(--text); }
+.bd  { background: var(--red-light); color: var(--red); border-color: var(--red-mid); }
+.bd:hover:not(:disabled) { background: #FFECEC; }
+.bs  { background: var(--green-light); color: var(--green); border-color: var(--green-mid); }
+.bs:hover:not(:disabled) { background: var(--green-mid); color: #1a5c28; }
+.btn-sm { padding: 4px 10px; font-size: 12px; }
+.btn-lg { padding: 10px 24px; font-size: 14px; }
+.btn-xl { padding: 12px 30px; font-size: 15px; border-radius: 10px; }
+
+/* ── 提示框 ──────────────────────────────────── */
+.alert { display: flex; gap: 9px; padding: 11px 14px; border-radius: var(--r);
+  font-size: 13px; margin-bottom: 14px; border: 1px solid; line-height: 1.6; }
+.ai { background: var(--blue-light);   border-color: var(--blue-mid);   color: #1c3b9e; }
+.aw { background: var(--yellow-light); border-color: var(--yellow-mid); color: #7d4300; }
+.as { background: var(--green-light);  border-color: var(--green-mid);  color: #1a5c28; }
+.aico { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+
+/* ── 状态栏 ──────────────────────────────────── */
+.sbar { display: flex; align-items: center; gap: 9px; padding: 11px 16px;
+  border-radius: var(--rl); background: var(--surface); border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm); margin-bottom: 16px; font-size: 13px; }
+.sdot { width: 8px; height: 8px; border-radius: 50%; background: var(--text3); flex-shrink: 0; }
+.sdot.scanning { background: var(--blue); animation: bk 1s ease-in-out infinite; }
+.sdot.ready    { background: var(--green); }
+.sdot.error    { background: var(--red); }
+@keyframes bk { 0%,100%{opacity:1} 50%{opacity:.22} }
+
+/* ── 表单 ──────────────────────────────────── */
+.fl { font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 5px; }
+.req { color: var(--red); }
+input[type=text] { width: 100%; padding: 8px 12px;
+  background: var(--surface); border: 1.5px solid var(--border2);
+  border-radius: var(--r); color: var(--text); font-family: var(--mono); font-size: 13px;
+  outline: none; transition: border-color .14s, box-shadow .14s; }
+input[type=text]:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59,91,219,.11); }
+input[type=text]::placeholder { color: var(--text3); font-family: var(--sans); }
+input[type=checkbox] { width: 14px; height: 14px; accent-color: var(--blue); cursor: pointer; }
+
+/* ── 标签 ──────────────────────────────────── */
+.tag { display: inline-flex; align-items: center;
+  padding: 2px 8px; border-radius: 5px; font-size: 11.5px; font-weight: 600; border: 1px solid transparent; }
+.t-contact  { background: var(--teal-light);   color: var(--teal);   border-color: #99E9F2; }
+.t-identity { background: var(--red-light);    color: #b81c1c;       border-color: var(--red-mid); }
+.t-amount   { background: var(--yellow-light); color: var(--yellow); border-color: var(--yellow-mid); }
+.t-network  { background: var(--purple-light); color: var(--purple); border-color: #C7B8F5; }
+.t-entity   { background: var(--blue-light);   color: var(--blue);   border-color: var(--blue-mid); }
+.t-custom   { background: var(--pink-light);   color: var(--pink);   border-color: #FFADD2; }
+.t-default  { background: var(--bg2);          color: var(--text2);  border-color: var(--border2); }
+.t-def      { background: #E8F5E9; color: #2E7D32; border-color: #A5D6A7; }  /* definition 来源 */
+.t-sfx      { background: #E3F2FD; color: #1565C0; border-color: #90CAF9; }  /* suffix 来源 */
+
+/* ── 扫描工具栏 ──────────────────────────────── */
+.stb { padding: 10px 16px; background: var(--surface2); border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.stbl { font-size: 13px; font-weight: 600; }
+.fnum { font-family: var(--mono); color: var(--blue); font-weight: 700; font-size: 14px; }
+.chips { display: flex; gap: 4px; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 3px; padding: 3px 10px; border-radius: 20px;
+  font-size: 12px; font-weight: 500; cursor: pointer; border: 1.5px solid var(--border2);
+  color: var(--text2); background: var(--surface); transition: all .13s; user-select: none; }
+.chip:hover { border-color: var(--blue-mid); color: var(--blue); }
+.chip.on { background: var(--blue-light); border-color: var(--blue-mid); color: var(--blue); }
+.chip-n { font-family: var(--mono); opacity: .65; font-size: 11px; }
+.stbr { margin-left: auto; display: flex; gap: 5px; }
+
+/* ── 条目表格 ──────────────────────────────── */
+.th { display: grid; grid-template-columns: 36px 1fr 120px 190px 62px;
+  padding: 7px 16px; font-size: 10.5px; font-weight: 700; color: var(--text3);
+  text-transform: uppercase; letter-spacing: .5px;
+  background: var(--surface2); border-bottom: 1px solid var(--border); }
+.ir { display: grid; grid-template-columns: 36px 1fr 120px 190px 62px;
+  padding: 9px 16px; align-items: center; border-bottom: 1px solid var(--border);
+  transition: background .1s; }
+.ir:last-child { border-bottom: none; }
+.ir:hover { background: var(--surface2); }
+.ir.off { opacity: .35; }
+.orig { font-family: var(--mono); font-size: 13px; color: var(--red); font-weight: 500; word-break: break-all; }
+.arr  { color: var(--text3); font-size: 11px; margin: 0 4px; }
+.repl { font-family: var(--mono); font-size: 13px; color: var(--green); word-break: break-all; }
+.ctx  { font-size: 11.5px; color: var(--text2); font-family: var(--mono);
+        overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ctxh { color: var(--orange); font-weight: 600; }
+.cnt  { display: inline-block; font-family: var(--mono); font-size: 11px;
+        background: var(--bg2); border: 1px solid var(--border2); color: var(--text2);
+        padding: 1px 7px; border-radius: 10px; text-align: center; }
+.gh { display: flex; align-items: center; gap: 7px; padding: 8px 16px;
+  background: var(--surface2); border-bottom: 1px solid var(--border);
+  cursor: pointer; user-select: none; transition: background .12s; }
+.gh:hover { background: var(--bg2); }
+.garrow { font-size: 9px; color: var(--text3); width: 11px; transition: transform .18s; }
+.garrow.cl { transform: rotate(-90deg); }
+.gn { font-weight: 700; font-size: 13px; }
+.gc { font-family: var(--mono); font-size: 11px; color: var(--text3);
+  background: var(--bg2); border: 1px solid var(--border); padding: 1px 6px; border-radius: 8px; }
+.gbtns { margin-left: auto; display: flex; gap: 4px; }
+
+/* ════════════════════════════════
+   关联确认页专属样式
+════════════════════════════════ */
+.alias-group-card {
+  background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: var(--rl); margin-bottom: 14px; overflow: hidden;
+  box-shadow: var(--shadow-sm); transition: border-color .15s;
+}
+.alias-group-card:hover { border-color: var(--blue-mid); }
+.alias-group-card.disabled { opacity: .5; }
+.agc-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+}
+.agc-alias {
+  font-family: var(--mono); font-size: 13px; font-weight: 700;
+  color: var(--blue); background: var(--blue-light);
+  padding: 3px 10px; border-radius: 20px; border: 1px solid var(--blue-mid);
+}
+.agc-fullname { font-weight: 600; font-size: 13px; flex: 1; overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; }
+.agc-source { margin-left: auto; }
+.agc-body { padding: 12px 16px; }
+
+/* 别名标签行 */
+.alias-tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
+.alias-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: 20px; font-size: 12px; font-weight: 500;
+  background: var(--surface2); border: 1px solid var(--border2); color: var(--text2);
+}
+.alias-pill.fullname { background: var(--blue-light); border-color: var(--blue-mid); color: var(--blue); }
+.alias-pill.alias    { background: #F3F0FF; border-color: #C7B8F5; color: var(--purple); }
+.alias-pill.pronoun  { background: var(--yellow-light); border-color: var(--yellow-mid); color: var(--yellow); }
+.alias-pill .pill-del { cursor: pointer; opacity: .5; font-size: 13px; line-height: 1;
+  margin-left: 1px; transition: opacity .12s; }
+.alias-pill .pill-del:hover { opacity: 1; }
+
+/* 代词关联区 */
+.pronoun-section { margin-top: 10px; }
+.pronoun-title { font-size: 11px; font-weight: 600; color: var(--text3);
+  text-transform: uppercase; letter-spacing: .7px; margin-bottom: 7px; }
+.pronoun-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+.pronoun-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500;
+  cursor: pointer; border: 1.5px solid var(--border2);
+  color: var(--text2); background: var(--surface); transition: all .13s;
+  user-select: none;
+}
+.pronoun-btn:hover { border-color: var(--yellow-mid); color: var(--yellow); background: var(--yellow-light); }
+.pronoun-btn.linked { background: var(--yellow-light); border-color: var(--yellow-mid); color: var(--yellow); font-weight: 700; }
+.pronoun-btn.linked::before { content: '✓ '; }
+
+/* 添加别名输入 */
+.add-alias-row { display: flex; gap: 6px; margin-top: 10px; }
+.add-alias-row input { flex: 1; max-width: 220px; }
+
+/* 关联图例 */
+.legend { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; font-size: 12px; color: var(--text2); }
+.legend-item { display: flex; align-items: center; gap: 6px; }
+
+/* ── 统计卡 ──────────────────────────────── */
+.stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin-bottom: 20px; }
+.stc { background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--rl); padding: 16px 18px; box-shadow: var(--shadow-sm); }
+.stcn { font-family: var(--mono); font-size: 28px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+.stcl { font-size: 12px; color: var(--text2); }
+
+/* ── 自定义规则 ──────────────────────────── */
+.crf { display: grid; grid-template-columns: 1fr 1.4fr 1fr auto; gap: 9px; align-items: end; margin-bottom: 4px; }
+.cri { display: flex; align-items: center; gap: 10px; padding: 11px 14px;
+  border-radius: var(--r); background: var(--surface2); border: 1px solid var(--border);
+  margin-bottom: 7px; transition: border-color .13s; }
+.cri:hover { border-color: var(--blue-mid); }
+.cr-name { font-weight: 700; font-size: 13px; min-width: 80px; }
+.cr-pat  { font-family: var(--mono); font-size: 12px; color: var(--purple); flex: 1;
+           overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-rep  { font-family: var(--mono); font-size: 12px; color: var(--green); min-width: 70px; }
+
+/* ── 结果文件 ──────────────────────────────── */
+.fri { display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+  border-radius: var(--r); background: var(--surface2); border: 1px solid var(--border);
+  margin-bottom: 7px; font-size: 13px; }
+.fn { flex: 1; font-family: var(--mono); font-size: 12px;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text2); }
+
+/* ── Hero ──────────────────────────────────── */
+.hero { background: linear-gradient(135deg, var(--blue) 0%, var(--purple) 100%);
+  border-radius: var(--rx); padding: 26px 30px; margin-bottom: 20px;
+  color: #fff; position: relative; overflow: hidden; }
+.hero::before { content: ''; position: absolute; inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E"); }
+.hero-t { font-size: 19px; font-weight: 700; margin-bottom: 5px; }
+.hero-s { font-size: 13px; opacity: .85; }
+.hero-ico { position: absolute; right: 26px; top: 50%; transform: translateY(-50%);
+  font-size: 52px; opacity: .14; }
+
+/* ── 通用 ──────────────────────────────────── */
+.help { font-size: 11.5px; color: var(--text3); margin-top: 5px; line-height: 1.7; }
+code { font-family: var(--mono); font-size: 12px; background: var(--bg2);
+  padding: 1px 5px; border-radius: 4px; color: var(--purple); border: 1px solid var(--border); }
+.empty { text-align: center; padding: 44px 20px; color: var(--text3); }
+.empty-ic { font-size: 36px; margin-bottom: 9px; }
+.empty-tx { font-size: 13px; }
+.sep { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
+.field { margin-bottom: 14px; }
+
+/* Toast */
+.toast { position: fixed; bottom: 26px; right: 26px; z-index: 9999;
+  padding: 11px 18px; border-radius: 10px; font-size: 13px; font-weight: 500;
+  display: flex; align-items: center; gap: 7px; box-shadow: var(--shadow-lg);
+  border: 1px solid transparent;
+  transform: translateY(64px) scale(.95); opacity: 0; pointer-events: none;
+  transition: all .3s cubic-bezier(.34,1.56,.64,1); }
+.toast.show { transform: none; opacity: 1; }
+.toast.success { background: var(--surface); border-color: var(--green-mid); color: var(--green); }
+.toast.error   { background: var(--surface); border-color: var(--red-mid);   color: var(--red); }
+.toast.info    { background: var(--surface); border-color: var(--blue-mid);  color: var(--blue); }
+
+/* 摘要标签 */
+.sum-tag { display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px;
+  border-radius: 20px; font-size: 12px; font-weight: 600;
+  background: var(--surface2); border: 1px solid var(--border); margin: 3px; }
+.sum-tag.zero { opacity: .38; }
+.sum-tag-n { font-family: var(--mono); }
+
+@media (max-width: 960px) {
+  .sidebar { display: none; }
+  .content { padding: 18px 16px; }
+  .crf { grid-template-columns: 1fr 1fr; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .th, .ir { grid-template-columns: 36px 1fr 100px 0 58px; }
+  .th > :nth-child(4), .ir > :nth-child(4) { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── 顶栏 ───────────────────────────────── -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-mark">🔒</div>
+    隐私脱敏工具
+  </div>
+  <div class="topbar-mid">
+    <nav class="steps">
+      <button class="sb active" onclick="go('p1')" id="sb1"><span class="sn">1</span>路径配置</button>
+      <button class="sb" onclick="go('p2')" id="sb2"><span class="sn">2</span>关联确认</button>
+      <button class="sb" onclick="go('p3')" id="sb3"><span class="sn">3</span>扫描筛选</button>
+      <button class="sb" onclick="go('p4')" id="sb4"><span class="sn">4</span>自定义规则</button>
+      <button class="sb" onclick="go('p5')" id="sb5"><span class="sn">5</span>执行导出</button>
+    </nav>
+  </div>
+  <span class="vbadge">v4.0</span>
+</header>
+
+<div class="layout">
+  <!-- ── 侧边栏 ── -->
+  <aside class="sidebar">
+    <div class="sbs">操作流程</div>
+    <div class="nl active" onclick="go('p1')" id="nl1"><span class="ni">📁</span>路径配置</div>
+    <div class="nl" onclick="go('p2')" id="nl2"><span class="ni">🔗</span>关联确认<span class="nbadge" id="nbAssoc">—</span></div>
+    <div class="nl" onclick="go('p3')" id="nl3"><span class="ni">🔍</span>扫描筛选<span class="nbadge" id="nbScan">—</span></div>
+    <div class="nl" onclick="go('p4')" id="nl4"><span class="ni">⚙️</span>自定义规则<span class="nbadge" id="nbRules">0</span></div>
+    <div class="nl" onclick="go('p5')" id="nl5"><span class="ni">✅</span>执行导出</div>
+    <div class="sbs">快捷操作</div>
+    <div class="nl" onclick="rescan()"><span class="ni">🔄</span>重新扫描</div>
+    <div class="sb-foot">
+      <div><span class="offline-dot"></span>完全本地 · 数据不出机</div>
+      <div>Windows / macOS / Linux</div>
+    </div>
+  </aside>
+
+  <!-- ── 内容区 ── -->
+  <main class="content">
+
+    <!-- ════ P1：路径配置 ════ -->
+    <div class="page visible" id="p1">
+      <div class="hero">
+        <div class="hero-t">开始脱敏处理</div>
+        <div class="hero-s">填写路径后，工具将先提取合同定义段落，再进行全文扫描</div>
+        <div class="hero-ico">🔒</div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ci">📁</span><span class="ct">输入 / 输出路径</span></div>
+        <div class="cb">
+          <div class="alert ai">
+            <span class="aico">💡</span>
+            <span>支持单个文件（.docx/.xlsx/.pdf）或文件夹（批量处理）。<strong>工具先扫描前几页提取"以下简称"定义，再进行全文脱敏</strong>，不覆盖原文件。</span>
+          </div>
+          <div class="field">
+            <div class="fl">输入路径 <span class="req">*</span></div>
+            <input type="text" id="inPath" placeholder="Windows: C:\Documents\合同\    macOS: /Users/me/contracts/" />
+          </div>
+          <div class="field">
+            <div class="fl">输出路径（留空自动创建 desensitized_output）</div>
+            <input type="text" id="outPath" placeholder="留空即可" />
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;margin-top:6px">
+            <button class="btn bp btn-xl" onclick="doPrescan()">🔍 保存并预扫描定义</button>
+            <span style="font-size:12px;color:var(--text3)"><span class="offline-dot"></span>完全离线处理</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ci">📋</span><span class="ct">识别能力一览</span><span class="cs">13 类内置 + 自定义</span></div>
+        <div class="cb" id="builtinGrid" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+      </div>
+    </div>
+
+    <!-- ════ P2：关联确认 ════ -->
+    <div class="page" id="p2">
+      <div class="sbar"><div class="sdot" id="asDot"></div><span id="asText" style="color:var(--text2)">等待预扫描…</span></div>
+
+      <!-- 图例 -->
+      <div class="legend">
+        <div class="legend-item"><span class="alias-pill fullname">全称</span> 文件中检测到的完整公司名</div>
+        <div class="legend-item"><span class="alias-pill alias">简称</span> 合同中定义的简称（自动提取）</div>
+        <div class="legend-item"><span class="alias-pill pronoun">代词</span> 已关联的代词（如"甲方""该公司"）</div>
+        <div class="legend-item"><span class="tag t-def">定义段</span> 来自"以下简称"定义</div>
+        <div class="legend-item"><span class="tag t-sfx">后缀匹配</span> 由公司后缀扫描器发现</div>
+      </div>
+
+      <div id="assocList"></div>
+
+      <div id="assocEmpty" class="empty" style="display:none">
+        <div class="empty-ic">📄</div>
+        <div class="empty-tx">未检测到公司/机构定义，请直接进入扫描步骤</div>
+      </div>
+
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px">
+        <button class="btn bg btn-lg" onclick="go('p1')">← 返回</button>
+        <button class="btn bp btn-lg" onclick="confirmAndScan()">确认关联并开始扫描 →</button>
+      </div>
+    </div>
+
+    <!-- ════ P3：扫描筛选 ════ -->
+    <div class="page" id="p3">
+      <div class="sbar"><div class="sdot" id="scanDot"></div><span id="scanText" style="color:var(--text2)">等待扫描…</span></div>
+      <div class="card" id="scanCard" style="display:none">
+        <div class="stb">
+          <span class="stbl">发现：</span>
+          <span class="fnum" id="fnum">0</span>
+          <span style="font-size:12px;color:var(--text2)">条（已去重）</span>
+          <div class="chips" id="typeChips"></div>
+          <div class="stbr">
+            <button class="btn bg btn-sm" onclick="selAll(true)">全选</button>
+            <button class="btn bg btn-sm" onclick="selAll(false)">全不选</button>
+          </div>
+        </div>
+        <div class="th"><div></div><div>原始内容 → 替换为</div><div>类型</div><div>上下文</div><div style="text-align:center">次数</div></div>
+        <div id="itemsList"></div>
+      </div>
+      <div id="scanEmpty" class="empty" style="display:none">
+        <div class="empty-ic">🎉</div><div class="empty-tx">未发现隐私信息</div>
+      </div>
+    </div>
+
+    <!-- ════ P4：自定义规则 ════ -->
+    <div class="page" id="p4">
+      <div class="card">
+        <div class="ch"><span class="ci">➕</span><span class="ct">新增自定义规则</span></div>
+        <div class="cb">
+          <div class="alert ai">
+            <span class="aico">💡</span>
+            <span>使用正则匹配特殊隐私内容。例如匹配项目编号 <code>PRJ-\d{4}</code>，添加后点击「应用并重新扫描」生效。</span>
+          </div>
+          <div class="crf">
+            <div class="field"><div class="fl">规则名 <span class="req">*</span></div><input type="text" id="rn" placeholder="如：项目编号" /></div>
+            <div class="field"><div class="fl">正则表达式 <span class="req">*</span></div><input type="text" id="rp" placeholder="如：PRJ-\d{4}" style="font-family:var(--mono)" /></div>
+            <div class="field"><div class="fl">替换文字</div><input type="text" id="rr" placeholder="默认：***" /></div>
+            <div class="field"><div class="fl">&nbsp;</div><button class="btn bp" onclick="addRule()">＋ 添加</button></div>
+          </div>
+          <div class="help">常用示例：<code>PRJ-\d{4}</code>（项目号）&nbsp;<code>EMP\d{6}</code>（工号）&nbsp;<code>[\u4e00-\u9fa5]{2,4}部门</code>（部门名）</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="ch"><span class="ci">📋</span><span class="ct">已配置规则</span></div>
+        <div class="cb" style="padding:12px" id="ruleList">
+          <div class="empty" style="padding:26px"><div class="empty-ic" style="font-size:26px">📭</div><div class="empty-tx">暂无</div></div>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end"><button class="btn bp btn-lg" onclick="rescan()">🔄 应用并重新扫描</button></div>
+    </div>
+
+    <!-- ════ P5：执行导出 ════ -->
+    <div class="page" id="p5">
+      <div id="prePro">
+        <div class="card">
+          <div class="ch"><span class="ci">📊</span><span class="ct">脱敏摘要</span></div>
+          <div class="cb" id="sumEl">
+            <div class="empty" style="padding:26px"><div class="empty-tx" style="color:var(--text2)">请先完成扫描步骤</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ch"><span class="ci">🚀</span><span class="ct">执行导出</span></div>
+          <div class="cb">
+            <div class="alert aw"><span class="aico">⚠️</span><span>脱敏结果将输出到新目录，<strong>不修改原始文件</strong>。</span></div>
+            <button class="btn bs btn-xl" id="btnPro" onclick="doProcess()">✅ 开始执行脱敏导出</button>
+          </div>
+        </div>
+      </div>
+      <div id="donePro" style="display:none">
+        <div class="stats-row" id="statsRow"></div>
+        <div class="card">
+          <div class="ch"><span class="ci">📄</span><span class="ct">文件明细</span></div>
+          <div class="cb" style="padding:12px" id="fileRes"></div>
+        </div>
+        <button class="btn bg btn-lg" onclick="resetAll()">🔄 处理新文件</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+<script>
+/* ═══════════════════════════════════════════
+   全局状态
+═══════════════════════════════════════════ */
+const S = {
+  page: 'p1',
+  groups: [],            // 扫描分组（含 company/person 等）
+  aliasGroups: [],       // 别名组（AliasGroupManager）
+  pronounCands: [],      // 代词候选
+  enabledTypes: new Set(),
+  disabledOriginals: new Set(),
+  filterType: 'all',
+  customRules: [],
+};
+
+/* ── 规则标签/颜色 ── */
+const LABELS = {
+  phone_cn:'手机号', tel_cn:'座机号', email:'电子邮件',
+  id_card:'身份证号', bank_card:'银行卡号', uscc:'统一社会信用代码',
+  amount_num:'金额（数字）', amount_cn:'金额（中文大写）',
+  ip:'IP 地址', url:'网址 URL',
+  company:'公司/机构名称', person:'人名', address:'地址',
+};
+const TAG_CLS = {
+  phone_cn:'t-contact', tel_cn:'t-contact', email:'t-contact',
+  id_card:'t-identity', bank_card:'t-identity', uscc:'t-identity',
+  amount_num:'t-amount', amount_cn:'t-amount',
+  ip:'t-network', url:'t-network',
+  company:'t-entity', person:'t-entity', address:'t-entity',
+};
+const EXAMPLES = {
+  phone_cn:'13812345678', tel_cn:'010-88888888', email:'user@corp.com',
+  id_card:'110101199001011234', bank_card:'6222020111122220000', uscc:'91110000XXXXXXXX',
+  amount_num:'￥1,234,567.89', amount_cn:'壹佰万元整',
+  ip:'192.168.1.1', url:'https://example.com',
+  company:'某某有限公司', person:'张三经理', address:'北京市朝阳区XX路1号',
+};
+const GROUPS_META = [
+  {id:'contact',  label:'联系方式', types:['phone_cn','tel_cn','email']},
+  {id:'identity', label:'证件金融', types:['id_card','bank_card','uscc']},
+  {id:'amount',   label:'金额信息', types:['amount_num','amount_cn']},
+  {id:'network',  label:'网络信息', types:['ip','url']},
+  {id:'entity',   label:'实体识别', types:['company','person','address']},
+];
+
+/* ═══════════════════════════════════════════
+   页面切换
+═══════════════════════════════════════════ */
+function go(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('visible'));
+  document.getElementById(id).classList.add('visible');
+  const pages = ['p1','p2','p3','p4','p5'];
+  pages.forEach((p, i) => {
+    const n = i + 1;
+    document.getElementById(`nl${n}`)?.classList.toggle('active', p === id);
+    document.getElementById(`sb${n}`)?.classList.toggle('active', p === id);
+  });
+  S.page = id;
+  syncStepDone();
+}
+function syncStepDone() {
+  // mark done for steps before current
+  const pages = ['p1','p2','p3','p4','p5'];
+  const cur = pages.indexOf(S.page);
+  pages.forEach((p, i) => {
+    const btn = document.getElementById(`sb${i+1}`);
+    if (!btn) return;
+    btn.classList.toggle('done', i < cur);
+    if (i < cur) btn.classList.remove('active');
+  });
+}
+
+/* ═══════════════════════════════════════════
+   初始化内置规则展示
+═══════════════════════════════════════════ */
+function renderBuiltin() {
+  const el = document.getElementById('builtinGrid');
+  el.innerHTML = GROUPS_META.map(g => `
+    <div style="width:100%;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;
+                letter-spacing:.8px;padding:8px 0 5px;margin-top:4px;border-top:1px solid var(--border)">
+      ${g.label}
+    </div>
+    ${g.types.map(t => `
+    <div style="display:flex;flex-direction:column;gap:5px;padding:10px 13px;
+                background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r);
+                min-width:160px;flex:1;transition:border-color .15s"
+         onmouseenter="this.style.borderColor='var(--blue-mid)'"
+         onmouseleave="this.style.borderColor='var(--border)'">
+      <span class="tag ${TAG_CLS[t]||'t-default'}">${LABELS[t]||t}</span>
+      <span style="font-family:var(--mono);font-size:11px;color:var(--text3)">${esc(EXAMPLES[t]||'')}</span>
+    </div>`).join('')}
+  `).join('');
+}
+
+/* ═══════════════════════════════════════════
+   P1：路径配置 + 预扫描
+═══════════════════════════════════════════ */
+async function doPrescan() {
+  const inp = document.getElementById('inPath').value.trim();
+  const out = document.getElementById('outPath').value.trim();
+  if (!inp) { toast('请填写输入路径', 'error'); return; }
+  await api('/api/set_paths', { input_path: inp, output_path: out });
+
+  // 状态
+  setAssocStatus('scanning', '正在预扫描定义段落…');
+  go('p2');
+
+  const res = await api('/api/prescan');
+  if (!res.ok) { setAssocStatus('error', '预扫描失败：' + (res.error||'')); return; }
+
+  S.aliasGroups  = res.alias_groups || [];
+  S.pronounCands = res.pronoun_candidates || [];
+
+  const nb = document.getElementById('nbAssoc');
+  nb.textContent = S.aliasGroups.length > 0 ? S.aliasGroups.length : '0';
+  nb.className   = 'nbadge' + (S.aliasGroups.length > 0 ? ' on' : '');
+
+  if (S.aliasGroups.length === 0) {
+    setAssocStatus('ready', '预扫描完成 — 未检测到合同定义段落（将直接进行全文扫描）');
+    document.getElementById('assocEmpty').style.display = 'block';
+    document.getElementById('assocList').style.display = 'none';
+  } else {
+    setAssocStatus('ready', `预扫描完成，发现 ${S.aliasGroups.length} 个实体组，${S.pronounCands.length} 个代词候选`);
+    document.getElementById('assocEmpty').style.display = 'none';
+    renderAssocGroups();
+  }
+}
+
+function setAssocStatus(type, text) {
+  document.getElementById('asDot').className  = 'sdot ' + type;
+  document.getElementById('asText').textContent = text;
+  document.getElementById('asText').style.color = type==='error'?'var(--red)':type==='ready'?'var(--green)':'var(--text2)';
+}
+
+/* ═══════════════════════════════════════════
+   P2：关联确认渲染
+═══════════════════════════════════════════ */
+function renderAssocGroups() {
+  const el = document.getElementById('assocList');
+  el.innerHTML = S.aliasGroups.map(grp => renderAssocCard(grp)).join('');
+}
+
+function renderAssocCard(grp) {
+  const srcTag = grp.source === 'definition'
+    ? `<span class="tag t-def">定义段</span>`
+    : `<span class="tag t-sfx">后缀匹配</span>`;
+
+  // 别名标签
+  const aliasPills = grp.aliases.map(a => `
+    <span class="alias-pill alias">
+      ${esc(a)}
+      <span class="pill-del" onclick="removeAlias('${grp.id}','${esc(a).replace(/'/g,"\\'")}')">×</span>
+    </span>`).join('');
+
+  // 代词标签
+  const pronounPills = grp.pronouns.map(p => `
+    <span class="alias-pill pronoun">
+      ${esc(p)}
+      <span class="pill-del" onclick="unlinkPronoun('${grp.id}','${esc(p).replace(/'/g,"\\'")}')">×</span>
+    </span>`).join('');
+
+  // 代词候选按钮（未关联的）
+  const linkedPronouns = new Set(grp.pronouns);
+  const availPronouns = S.pronounCands.filter(p => {
+    // 如果已被其他组关联，就不显示
+    const alreadyLinked = S.aliasGroups.some(g => g.id !== grp.id && g.pronouns.includes(p));
+    return !alreadyLinked && !linkedPronouns.has(p);
+  });
+
+  return `
+  <div class="alias-group-card ${grp.enabled?'':'disabled'}" id="agc-${grp.id}">
+    <div class="agc-head">
+      <input type="checkbox" ${grp.enabled?'checked':''} style="width:14px;height:14px"
+             onchange="toggleGroup('${grp.id}',this.checked)" title="启用/禁用此组">
+      <span class="agc-alias">${esc(grp.alias)}</span>
+      <span class="agc-fullname" title="${esc(grp.fullname)}">${esc(grp.fullname)}</span>
+      ${srcTag}
+    </div>
+    <div class="agc-body">
+      <div class="alias-tag-row">
+        <span style="font-size:11px;font-weight:600;color:var(--text3);margin-right:2px">匹配词：</span>
+        <span class="alias-pill fullname">${esc(grp.fullname)}</span>
+        ${aliasPills}
+        ${pronounPills}
+      </div>
+      <div class="add-alias-row">
+        <input type="text" id="addai-${grp.id}" placeholder="手动添加简称或别名…" style="max-width:220px"
+               onkeydown="if(event.key==='Enter')addAlias('${grp.id}')" />
+        <button class="btn bg btn-sm" onclick="addAlias('${grp.id}')">＋ 添加别名</button>
+      </div>
+      ${availPronouns.length > 0 ? `
+      <div class="pronoun-section">
+        <div class="pronoun-title">代词关联（点击关联到此实体）</div>
+        <div class="pronoun-grid">
+          ${availPronouns.map(p => `
+            <div class="pronoun-btn" id="pb-${grp.id}-${esc(p)}" onclick="linkPronoun('${grp.id}','${esc(p).replace(/'/g,"\\'")}')">
+              ${esc(p)}
+            </div>`).join('')}
+        </div>
+      </div>` : ''}
+    </div>
+  </div>`;
+}
+
+function toggleGroup(grpId, enabled) {
+  const grp = S.aliasGroups.find(g => g.id === grpId);
+  if (grp) { grp.enabled = enabled; renderAssocGroups(); }
+}
+
+function addAlias(grpId) {
+  const inp = document.getElementById(`addai-${grpId}`);
+  const val = inp.value.trim();
+  if (!val) return;
+  const grp = S.aliasGroups.find(g => g.id === grpId);
+  if (grp && !grp.aliases.includes(val)) {
+    grp.aliases.push(val);
+    renderAssocGroups();
+    toast(`已添加别名「${val}」`, 'success');
+  }
+  inp.value = '';
+}
+
+function removeAlias(grpId, alias) {
+  const grp = S.aliasGroups.find(g => g.id === grpId);
+  if (grp) { grp.aliases = grp.aliases.filter(a => a !== alias); renderAssocGroups(); }
+}
+
+async function linkPronoun(grpId, pronoun) {
+  const grp = S.aliasGroups.find(g => g.id === grpId);
+  if (!grp) return;
+  if (!grp.pronouns.includes(pronoun)) grp.pronouns.push(pronoun);
+  await api('/api/link_pronoun', { pronoun, group_id: grpId });
+  renderAssocGroups();
+  toast(`「${pronoun}」已关联到 ${grp.alias}`, 'success');
+}
+
+async function unlinkPronoun(grpId, pronoun) {
+  const grp = S.aliasGroups.find(g => g.id === grpId);
+  if (!grp) return;
+  grp.pronouns = grp.pronouns.filter(p => p !== pronoun);
+  await api('/api/unlink_pronoun', { pronoun, group_id: grpId });
+  renderAssocGroups();
+  toast(`「${pronoun}」已取消关联`, 'info');
+}
+
+async function confirmAndScan() {
+  // 提交确认后的组到后端
+  const res = await api('/api/confirm_alias_groups', { groups: S.aliasGroups });
+  if (!res.ok) { toast('确认失败', 'error'); return; }
+  S.aliasGroups = res.groups || S.aliasGroups;
+  go('p3');
+  await doScan();
+}
+
+/* ═══════════════════════════════════════════
+   P3：主扫描
+═══════════════════════════════════════════ */
+async function doScan() {
+  setScanStatus('scanning', '正在全文扫描…');
+  document.getElementById('scanCard').style.display = 'none';
+  document.getElementById('scanEmpty').style.display = 'none';
+  S.groups = []; S.enabledTypes = new Set(); S.disabledOriginals = new Set();
+
+  const res = await api('/api/scan');
+  if (!res.ok) { setScanStatus('error', '扫描失败：' + (res.error||'')); return; }
+
+  const data = await get('/api/scan_results');
+  S.groups = data.groups || [];
+  S.enabledTypes = new Set(S.groups.map(g => g.type));
+  const total = data.total || 0;
+
+  const nb = document.getElementById('nbScan');
+  nb.textContent = total > 0 ? total : '0';
+  nb.className = 'nbadge' + (total > 0 ? ' on' : '');
+
+  if (total === 0) {
+    setScanStatus('ready', '扫描完成 — 未发现隐私信息');
+    document.getElementById('scanEmpty').style.display = 'block';
+  } else {
+    setScanStatus('ready', `扫描完成，共 ${total} 条唯一隐私信息`);
+    document.getElementById('fnum').textContent = total;
+    document.getElementById('scanCard').style.display = 'block';
+    renderChips(); renderItems(); updateSum();
+  }
+}
+
+async function rescan() {
+  go('p3');
+  await doScan();
+}
+
+function setScanStatus(type, text) {
+  document.getElementById('scanDot').className  = 'sdot ' + type;
+  document.getElementById('scanText').textContent = text;
+  document.getElementById('scanText').style.color = type==='error'?'var(--red)':type==='ready'?'var(--green)':'var(--text2)';
+}
+
+function renderChips() {
+  const el = document.getElementById('typeChips');
+  const items = [{type:'all',label:'全部'}].concat(
+    S.groups.map(g => ({type:g.type, label:LABELS[g.type]||g.type, count:g.items.length})));
+  el.innerHTML = items.map(c => `
+    <div class="chip ${c.type===S.filterType?'on':''}" onclick="setFilter('${c.type}')">
+      ${esc(c.label)}${c.count!==undefined?`<span class="chip-n">${c.count}</span>`:''}
+    </div>`).join('');
+}
+function setFilter(t) { S.filterType = t; renderChips(); renderItems(); }
+
+function renderItems() {
+  const el = document.getElementById('itemsList');
+  const gs = S.filterType === 'all' ? S.groups : S.groups.filter(g => g.type === S.filterType);
+  if (!gs.length) { el.innerHTML = '<div class="empty" style="padding:28px"><div class="empty-tx">该类型无结果</div></div>'; return; }
+  el.innerHTML = gs.map(g => renderGrp(g)).join('');
+}
+
+function renderGrp(g) {
+  const te = S.enabledTypes.has(g.type);
+  const tc = TAG_CLS[g.type] || 't-default';
+  return `
+  <div class="gh" onclick="toggleGC('gc-${g.type}','ga-${g.type}')">
+    <span class="garrow" id="ga-${g.type}">▼</span>
+    <input type="checkbox" ${te?'checked':''} style="width:13px;height:13px"
+           onclick="event.stopPropagation();toggleType('${g.type}',this.checked)">
+    <span class="gn">${esc(LABELS[g.type]||g.type)}</span>
+    <span class="gc">${g.items.length} 项</span>
+    <div class="gbtns" onclick="event.stopPropagation()">
+      <button class="btn bg btn-sm" onclick="grpSel('${g.type}',true)">全选</button>
+      <button class="btn bg btn-sm" onclick="grpSel('${g.type}',false)">全不选</button>
+    </div>
+  </div>
+  <div id="gc-${g.type}">
+    ${g.items.map(i => renderItem(g.type, i, te)).join('')}
+  </div>`;
+}
+
+function renderItem(type, item, te) {
+  const off = !te || S.disabledOriginals.has(item.original);
+  const ctx = item.context || {};
+  const ctxH = `<span style="opacity:.5">${esc(ctx.prefix||'')}</span><span class="ctxh">${esc(ctx.matched||item.original)}</span><span style="opacity:.5">${esc(ctx.suffix||'')}</span>`;
+  const tc = TAG_CLS[type]||'t-default';
+  const saf = esc(item.original).replace(/'/g,'&#39;');
+  // Show group indicator for company items
+  let grpBadge = '';
+  if (item.group_id) {
+    const grp = S.aliasGroups.find(g => g.id === item.group_id);
+    if (grp) grpBadge = `<span style="font-family:var(--mono);font-size:10px;color:var(--blue);margin-left:4px;opacity:.7">[${esc(grp.alias)}]</span>`;
+  }
+  return `
+  <div class="ir ${off?'off':''}" id="ir-${saf}-${type}">
+    <div style="display:flex;justify-content:center">
+      <input type="checkbox" ${!off?'checked':''} onchange="toggleItem('${type}','${saf}',this.checked)" />
+    </div>
+    <div>
+      <span class="orig">${esc(item.original)}</span>
+      <span class="arr">→</span>
+      <span class="repl">${esc(item.replacement)}</span>
+      ${grpBadge}
+    </div>
+    <div><span class="tag ${tc}">${esc(LABELS[type]||type)}</span></div>
+    <div class="ctx">${ctxH}</div>
+    <div style="text-align:center"><span class="cnt">×${item.count}</span></div>
+  </div>`;
+}
+
+function toggleType(type, checked) {
+  if (checked) { S.enabledTypes.add(type); S.groups.find(g=>g.type===type)?.items.forEach(i => S.disabledOriginals.delete(i.original)); }
+  else S.enabledTypes.delete(type);
+  renderItems(); updateSum();
+}
+function toggleItem(type, origEsc, checked) {
+  const g = S.groups.find(g => g.type === type);
+  if (!g) return;
+  const item = g.items.find(i => esc(i.original).replace(/'/g,'&#39;') === origEsc);
+  if (!item) return;
+  if (!checked) S.disabledOriginals.add(item.original);
+  else S.disabledOriginals.delete(item.original);
+  document.getElementById(`ir-${origEsc}-${type}`)?.classList.toggle('off', !checked);
+  updateSum();
+}
+function toggleGC(cid, aid) {
+  const c = document.getElementById(cid), a = document.getElementById(aid);
+  if (!c) return;
+  const cl = c.style.display === 'none';
+  c.style.display = cl ? '' : 'none';
+  if (a) a.classList.toggle('cl', !cl);
+}
+function grpSel(type, checked) {
+  const g = S.groups.find(x => x.type === type);
+  if (!g) return;
+  g.items.forEach(i => { if (!checked) S.disabledOriginals.add(i.original); else S.disabledOriginals.delete(i.original); });
+  renderItems(); updateSum();
+}
+function selAll(checked) {
+  if (checked) { S.disabledOriginals.clear(); S.groups.forEach(g => S.enabledTypes.add(g.type)); }
+  else S.groups.forEach(g => g.items.forEach(i => S.disabledOriginals.add(i.original)));
+  renderItems(); updateSum();
+}
+
+/* ═══════════════════════════════════════════
+   P5：导出摘要
+═══════════════════════════════════════════ */
+function updateSum() {
+  const el = document.getElementById('sumEl');
+  if (!S.groups.length) return;
+  let on = 0, off = 0;
+  S.groups.forEach(g => {
+    const te = S.enabledTypes.has(g.type);
+    g.items.forEach(i => { (te && !S.disabledOriginals.has(i.original)) ? on++ : off++; });
+  });
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-bottom:14px">
+      <div class="stc" style="border-color:var(--green-mid)"><div class="stcn" style="color:var(--green)">${on}</div><div class="stcl">将被脱敏替换</div></div>
+      <div class="stc"><div class="stcn" style="color:var(--text3)">${off}</div><div class="stcl">已排除</div></div>
+    </div>
+    <div>
+      ${S.groups.map(g => {
+        const te = S.enabledTypes.has(g.type);
+        const cnt = te ? g.items.filter(i => !S.disabledOriginals.has(i.original)).length : 0;
+        return `<span class="sum-tag ${cnt===0?'zero':''}">
+          <span class="tag ${TAG_CLS[g.type]||'t-default'}">${esc(LABELS[g.type]||g.type)}</span>
+          <span class="sum-tag-n">${cnt}</span></span>`;
+      }).join('')}
+    </div>
+    ${S.aliasGroups.filter(g=>g.enabled).length > 0 ? `
+    <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+      <div style="font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:8px">实体关联组（全称+简称+代词共享同一别名）</div>
+      ${S.aliasGroups.filter(g=>g.enabled).map(g => `
+        <div style="display:flex;align-items:center;gap:7px;margin-bottom:5px;font-size:12px">
+          <span class="agc-alias" style="padding:2px 9px;font-size:12px">${esc(g.alias)}</span>
+          <span style="color:var(--text)">${esc(g.fullname)}</span>
+          ${g.aliases.map(a=>`<span class="alias-pill alias" style="font-size:11px;padding:1px 7px">${esc(a)}</span>`).join('')}
+          ${g.pronouns.map(p=>`<span class="alias-pill pronoun" style="font-size:11px;padding:1px 7px">${esc(p)}</span>`).join('')}
+        </div>`).join('')}
+    </div>` : ''}`;
+}
+
+/* ═══════════════════════════════════════════
+   执行脱敏
+═══════════════════════════════════════════ */
+async function doProcess() {
+  const btn = document.getElementById('btnPro');
+  btn.disabled = true; btn.innerHTML = '⏳ 处理中…';
+  const res = await api('/api/process', {
+    enabled_types: [...S.enabledTypes],
+    disabled_originals: [...S.disabledOriginals],
+  });
+  btn.disabled = false; btn.innerHTML = '✅ 开始执行脱敏导出';
+  if (!res.ok) { toast('处理失败：'+(res.error||''), 'error'); return; }
+  document.getElementById('prePro').style.display = 'none';
+  document.getElementById('donePro').style.display = 'block';
+  const s = res.summary;
+  document.getElementById('statsRow').innerHTML = `
+    <div class="stc"><div class="stcn" style="color:var(--blue)">${s.total}</div><div class="stcl">处理文件</div></div>
+    <div class="stc"><div class="stcn" style="color:var(--green)">${s.ok}</div><div class="stcl">成功</div></div>
+    <div class="stc"><div class="stcn" style="color:var(--red)">${s.error}</div><div class="stcl">失败</div></div>
+    <div class="stc"><div class="stcn" style="color:var(--yellow)">${s.total_replacements}</div><div class="stcl">替换次数</div></div>`;
+  const fr = await get('/api/process_result');
+  document.getElementById('fileRes').innerHTML =
+    `<div class="alert as" style="margin-bottom:10px"><span class="aico">📂</span><span>输出：<code>${esc(res.output_dir)}</code></span></div>` +
+    (fr.results||[]).map(f => `
+    <div class="fri">
+      <span style="font-size:15px">${f.status==='ok'?'✅':'❌'}</span>
+      <span class="fn">${esc(f.file)}</span>
+      ${f.status==='ok'?`<span class="cnt">${f.replacements} 处</span>`:`<span style="color:var(--red);font-size:12px">${esc(f.reason||'')}</span>`}
+    </div>`).join('');
+  document.getElementById('sb5').classList.add('done');
+  toast(`🎉 完成！${s.ok} 个文件，${s.total_replacements} 处替换`, 'success');
+}
+
+function resetAll() {
+  S.groups = []; S.aliasGroups = []; S.enabledTypes = new Set(); S.disabledOriginals = new Set();
+  document.getElementById('prePro').style.display = '';
+  document.getElementById('donePro').style.display = 'none';
+  go('p1');
+}
+
+/* ═══════════════════════════════════════════
+   P4：自定义规则
+═══════════════════════════════════════════ */
+async function addRule() {
+  const name = document.getElementById('rn').value.trim();
+  const pat  = document.getElementById('rp').value.trim();
+  const repl = document.getElementById('rr').value.trim() || '***';
+  if (!name || !pat) { toast('规则名和正则不能为空', 'error'); return; }
+  const res = await api('/api/add_custom_rule', { name, pattern: pat, replacement: repl });
+  if (!res.ok) { toast(res.error||'添加失败', 'error'); return; }
+  S.customRules.push({name, pattern:pat, replacement:repl});
+  document.getElementById('rn').value = '';
+  document.getElementById('rp').value = '';
+  document.getElementById('rr').value = '';
+  const nb = document.getElementById('nbRules');
+  nb.textContent = S.customRules.length;
+  nb.className = 'nbadge' + (S.customRules.length>0?' on':'');
+  renderRules();
+  toast(`规则「${name}」已添加`, 'success');
+}
+async function delRule(name) {
+  await api('/api/delete_custom_rule', { name });
+  S.customRules = S.customRules.filter(r => r.name !== name);
+  const nb = document.getElementById('nbRules');
+  nb.textContent = S.customRules.length;
+  nb.className = 'nbadge' + (S.customRules.length>0?' on':'');
+  renderRules();
+  toast(`规则「${name}」已删除`, 'info');
+}
+function renderRules() {
+  const el = document.getElementById('ruleList');
+  if (!S.customRules.length) { el.innerHTML = '<div class="empty" style="padding:24px"><div class="empty-ic" style="font-size:24px">📭</div><div class="empty-tx">暂无</div></div>'; return; }
+  el.innerHTML = S.customRules.map(r => `
+    <div class="cri">
+      <span class="tag t-custom">${esc(r.name)}</span>
+      <span class="cr-pat">${esc(r.pattern)}</span>
+      <span style="color:var(--text3);margin:0 5px;font-size:11px">→</span>
+      <span class="cr-rep">${esc(r.replacement)}</span>
+      <div style="margin-left:auto">
+        <button class="btn bd btn-sm" onclick="delRule('${esc(r.name).replace(/'/g,"\\'")}')">删除</button>
+      </div>
+    </div>`).join('');
+}
+
+/* ═══════════════════════════════════════════
+   工具函数
+═══════════════════════════════════════════ */
+async function api(path, data={}) {
+  try {
+    const r = await fetch(path, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)});
+    return await r.json();
+  } catch(e) { return {ok:false, error:e.message}; }
+}
+async function get(path) {
+  try { return await (await fetch(path)).json(); } catch(e) { return {}; }
+}
+function esc(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+let _tt;
+function toast(msg, type='info') {
+  const el = document.getElementById('toastEl');
+  el.className = `toast ${type}`;
+  el.innerHTML = {success:'✅',error:'❌',info:'ℹ️'}[type] + ' ' + msg;
+  el.classList.add('show');
+  clearTimeout(_tt);
+  _tt = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+/* ── 初始化 ── */
+renderBuiltin();
+renderRules();
+</script>
+</body>
+</html>
