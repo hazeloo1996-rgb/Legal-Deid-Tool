@@ -3,111 +3,123 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>隐私脱敏工具 v4</title>
+<title>隐私脱敏工具 v4.1</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-
 :root {
-  --bg:          #F4F6FB;
-  --bg2:         #ECEEF7;
+  --bg:          #F7F4EB;
+  --bg2:         #EFE9DD;
   --surface:     #FFFFFF;
-  --surface2:    #F7F8FC;
-  --border:      #E1E5F0;
-  --border2:     #C8CEDF;
-  --text:        #1A1D2E;
-  --text2:       #586080;
-  --text3:       #9EA6C4;
+  --surface2:    #FBFAF6;
+  --border:      #E5DFD3;
+  --border2:     rgba(14,45,74,.15);
+  --text:        #15283A;
+  --text2:       #5F625D;
+  --text3:       #9F998A;
 
-  --blue:        #3B5BDB;
-  --blue-light:  #EEF2FF;
-  --blue-mid:    #BAC8FF;
-  --blue-hover:  #364FC7;
+  --blue:        #0E2D4A;
+  --blue-light:  #F2F0E8;
+  --blue-mid:    rgba(14,45,74,.22);
+  --blue-hover:  #143A5C;
 
-  --green:       #2B9A3A;
-  --green-light: #EAFBEE;
-  --green-mid:   #A9E6B5;
-  --red:         #D63031;
-  --red-light:   #FFF5F5;
-  --red-mid:     #FFBDBD;
-  --yellow:      #E67700;
-  --yellow-light:#FFF9DB;
-  --yellow-mid:  #FFE066;
-  --orange:      #D9480F;
-  --purple:      #6741D9;
-  --purple-light:#F3F0FF;
-  --teal:        #0B7285;
-  --teal-light:  #E3FAFC;
-  --pink:        #C2255C;
-  --pink-light:  #FFF0F6;
+  --green:       #4E7462;
+  --green-light: #EEF3EF;
+  --green-mid:   rgba(78,116,98,.25);
+  --red:         #8A4B42;
+  --red-light:   #F7EFEC;
+  --red-mid:     rgba(138,75,66,.24);
+  --yellow:      #C2A677;
+  --yellow-light:#F7F0E0;
+  --yellow-mid:  rgba(194,166,119,.34);
+  --orange:      #8A6A3E;
+  --purple:      #4A6D8C;
+  --purple-light:#EEF2F4;
+  --teal:        #4E7462;
+  --teal-light:  #EEF3EF;
+  --pink:        #8A596C;
+  --pink-light:  #F5EEF1;
 
-  --shadow-sm:  0 1px 3px rgba(26,40,100,.07), 0 1px 2px rgba(26,40,100,.04);
-  --shadow:     0 4px 14px rgba(26,40,100,.09), 0 2px 4px rgba(26,40,100,.05);
-  --shadow-lg:  0 12px 36px rgba(26,40,100,.13), 0 4px 8px rgba(26,40,100,.06);
+  --shadow-sm:  none;
+  --shadow:     none;
+  --shadow-lg:  0 18px 42px rgba(14,45,74,.12);
 
   --r:  8px;
-  --rl: 12px;
-  --rx: 16px;
-  --mono: 'JetBrains Mono', 'Courier New', monospace;
-  --sans: 'Noto Sans SC', -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --rl: 8px;
+  --rx: 8px;
+  --display: Garamond, "Times New Roman", Baskerville, "Songti SC", "STSong", "Noto Serif CJK SC", "SimSun", serif;
+  --sans: -apple-system, "Noto Serif CJK SC", "Songti SC", Garamond, serif;
+  --mono: "SFMono-Regular", "Menlo", "Consolas", monospace;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: var(--sans); background: var(--bg); color: var(--text);
-       min-height: 100vh; font-size: 14px; line-height: 1.65;
+       min-height: 100vh; font-size: 14px; line-height: 1.68;
        -webkit-font-smoothing: antialiased; }
 
 /* ── 顶栏 ──────────────────────────────────── */
 .topbar {
   position: fixed; top: 0; left: 0; right: 0; z-index: 200;
   height: 56px; background: var(--surface);
-  border-bottom: 1px solid var(--border); box-shadow: var(--shadow-sm);
+  border-bottom: 1px solid var(--border); box-shadow: none;
   display: flex; align-items: center; padding: 0 24px; gap: 14px;
 }
-.logo { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 15px; }
+.logo { display: flex; align-items: center; gap: 9px; font-family: var(--display); font-weight: 700; font-size: 16px; letter-spacing: .02em; }
 .logo-mark { width: 30px; height: 30px; border-radius: 8px;
-  background: linear-gradient(135deg, #3B5BDB 0%, #6741D9 100%);
+  background: #F7F4EB; border: 1px solid rgba(14,45,74,.22);
   display: flex; align-items: center; justify-content: center;
-  font-size: 15px; box-shadow: 0 2px 8px rgba(59,91,219,.3); }
+  color: var(--blue); box-shadow: none; }
+.logo-mark svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.6; fill: none; }
 .topbar-mid { flex: 1; display: flex; justify-content: center; }
+.status-pill { display: inline-flex; align-items: center; gap: 6px;
+  font-size: 12px; color: var(--text2); background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; font-family: var(--display); }
+.status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text3); }
+.status-pill.ready .status-dot { background: var(--green); }
+.status-pill.warn .status-dot { background: var(--yellow); }
 
 /* 步骤条 */
-.steps { display: flex; align-items: center; background: var(--bg);
-  border: 1px solid var(--border); border-radius: 40px; padding: 3px; }
+.steps { display: flex; align-items: center; gap: 22px; background: transparent;
+  border: none; border-radius: 0; padding: 0; }
 .sb { display: flex; align-items: center; gap: 6px;
-  padding: 5px 14px; border-radius: 30px; font-size: 12.5px; font-weight: 500;
-  cursor: pointer; color: var(--text2); border: none; background: transparent;
+  padding: 17px 0 15px; border-radius: 0; font-family: var(--display);
+  font-size: 13.5px; font-weight: 600; letter-spacing: .02em;
+  cursor: pointer; color: var(--text2); border: none; border-bottom: 2px solid transparent; background: transparent;
   transition: all .2s; white-space: nowrap; }
 .sb:hover { color: var(--text); }
-.sb.active { background: var(--surface); color: var(--blue); box-shadow: var(--shadow-sm); }
+.sb.active { background: transparent; color: var(--blue); box-shadow: none; border-bottom-color: var(--blue); }
 .sb.done   { color: var(--green); }
-.sn { width: 19px; height: 19px; border-radius: 50%;
-  display: flex; align-items: center; justify-content: center;
-  font-size: 10.5px; font-weight: 700; background: var(--bg2); color: var(--text2); transition: all .2s; }
-.sb.active .sn { background: var(--blue); color: #fff; }
-.sb.done   .sn { background: var(--green-light); color: var(--green); }
+.sn { width: auto; height: auto; border-radius: 0; display: inline;
+  font-size: inherit; font-weight: 700; background: transparent; color: inherit; transition: all .2s; }
+.sn::after { content: "."; }
+.sb.active .sn { background: transparent; color: inherit; }
+.sb.done   .sn { background: transparent; color: inherit; }
 .vbadge { font-size: 11px; font-family: var(--mono); color: var(--text3);
-  background: var(--bg2); padding: 2px 7px; border-radius: 20px; border: 1px solid var(--border); }
+  background: var(--surface2); padding: 2px 7px; border-radius: 999px; border: 1px solid var(--border); }
 
 /* ── 布局 ──────────────────────────────────── */
 .layout { margin-top: 56px; display: flex; min-height: calc(100vh - 56px); }
-.sidebar { width: 220px; flex-shrink: 0; background: var(--surface);
+.sidebar { width: 220px; flex-shrink: 0; background: rgba(255,255,255,.58);
   border-right: 1px solid var(--border); padding: 18px 10px;
   position: sticky; top: 56px; height: calc(100vh - 56px); overflow-y: auto;
   display: flex; flex-direction: column; }
-.sbs { font-size: 10px; font-weight: 700; color: var(--text3);
+.sbs { font-family: var(--display); font-size: 11px; font-weight: 700; color: var(--text3);
   text-transform: uppercase; letter-spacing: 1px; padding: 12px 8px 5px; }
 .nl { display: flex; align-items: center; gap: 8px; padding: 7px 10px;
-  border-radius: var(--r); color: var(--text2); font-size: 13px; font-weight: 500;
+  border-radius: var(--r); color: var(--text2); font-family: var(--display); font-size: 13.5px; font-weight: 600;
   cursor: pointer; transition: all .14s; border: 1px solid transparent; margin-bottom: 2px; }
-.nl:hover { background: var(--bg); color: var(--text); }
-.nl.active { background: var(--blue-light); color: var(--blue); border-color: var(--blue-mid); }
-.nl .ni { font-size: 15px; }
+.nl:hover { background: rgba(14,45,74,.04); color: var(--text); }
+.nl.active { background: #FFFFFF; color: var(--blue); border-color: var(--border); }
+.nl .ni { width: 16px; height: 16px; color: var(--blue); display: inline-flex; align-items: center; justify-content: center; }
+.ni svg, .ci svg, .aico svg, .hero-ico svg { width: 100%; height: 100%; stroke: currentColor; stroke-width: 1.6; fill: none; }
 .nbadge { margin-left: auto; font-family: var(--mono); font-size: 11px;
   background: var(--bg2); color: var(--text3); padding: 1px 6px; border-radius: 10px; border: 1px solid var(--border); }
-.nbadge.on { background: var(--blue-light); color: var(--blue); border-color: var(--blue-mid); }
+.nbadge.on { background: #EEF2F4; color: #4A6D8C; border-color: rgba(74,109,140,.24); }
 .nbadge.warn { background: var(--yellow-light); color: var(--yellow); border-color: var(--yellow-mid); }
 .sb-foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--border);
-  font-size: 11px; color: var(--text3); text-align: center; line-height: 1.9; }
+  font-size: 11px; color: var(--text3); line-height: 1.9; }
+.foot-row { display: flex; justify-content: space-between; gap: 8px; }
+.sidebar-emblem { margin-top: 16px; display: flex; align-items: center; gap: 8px; color: #BDB095;
+  font-family: var(--display); font-size: 12px; letter-spacing: .04em; }
+.sidebar-emblem svg { width: 26px; height: 26px; stroke: currentColor; stroke-width: 1.4; fill: none; }
 .offline-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%;
   background: var(--green); margin-right: 4px; vertical-align: middle; }
 
@@ -119,11 +131,11 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text);
 
 /* ── 卡片 ──────────────────────────────────── */
 .card { background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--rl); box-shadow: var(--shadow-sm); margin-bottom: 18px; overflow: hidden; }
+  border-radius: var(--rl); box-shadow: none; margin-bottom: 18px; overflow: hidden; }
 .ch { padding: 14px 20px; border-bottom: 1px solid var(--border);
   display: flex; align-items: center; gap: 9px; }
-.ci { font-size: 16px; }
-.ct { font-weight: 600; font-size: 14px; }
+.ci { width: 17px; height: 17px; color: var(--blue); display: inline-flex; align-items: center; justify-content: center; }
+.ct { font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: .02em; }
 .cs { font-size: 12px; color: var(--text2); margin-left: auto; }
 .cb { padding: 20px; }
 
@@ -131,10 +143,10 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text);
 .btn { display: inline-flex; align-items: center; gap: 5px;
   padding: 7px 16px; border-radius: var(--r); font-family: var(--sans);
   font-size: 13px; font-weight: 600; cursor: pointer; transition: all .14s;
-  border: 1.5px solid transparent; white-space: nowrap; line-height: 1.4; }
+  border: 1px solid transparent; white-space: nowrap; line-height: 1.4; box-shadow: none; }
 .btn:disabled { opacity: .42; cursor: not-allowed; }
 .bp  { background: var(--blue);  color: #fff;  border-color: var(--blue); }
-.bp:hover:not(:disabled) { background: var(--blue-hover); box-shadow: 0 4px 12px rgba(59,91,219,.28); }
+.bp:hover:not(:disabled) { background: var(--blue-hover); box-shadow: none; }
 .bg  { background: var(--surface); color: var(--text2); border-color: var(--border2); }
 .bg:hover:not(:disabled) { background: var(--bg); color: var(--text); }
 .bd  { background: var(--red-light); color: var(--red); border-color: var(--red-mid); }
@@ -148,10 +160,10 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text);
 /* ── 提示框 ──────────────────────────────────── */
 .alert { display: flex; gap: 9px; padding: 11px 14px; border-radius: var(--r);
   font-size: 13px; margin-bottom: 14px; border: 1px solid; line-height: 1.6; }
-.ai { background: var(--blue-light);   border-color: var(--blue-mid);   color: #1c3b9e; }
-.aw { background: var(--yellow-light); border-color: var(--yellow-mid); color: #7d4300; }
-.as { background: var(--green-light);  border-color: var(--green-mid);  color: #1a5c28; }
-.aico { font-size: 14px; flex-shrink: 0; margin-top: 1px; }
+.ai { background: var(--blue-light);   border-color: var(--blue-mid);   color: var(--blue); }
+.aw { background: var(--yellow-light); border-color: var(--yellow-mid); color: #8A6A3E; }
+.as { background: var(--green-light);  border-color: var(--green-mid);  color: var(--green); }
+.aico { width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px; color: var(--blue); display: inline-flex; }
 
 /* ── 状态栏 ──────────────────────────────────── */
 .sbar { display: flex; align-items: center; gap: 9px; padding: 11px 16px;
@@ -166,26 +178,39 @@ body { font-family: var(--sans); background: var(--bg); color: var(--text);
 /* ── 表单 ──────────────────────────────────── */
 .fl { font-size: 12px; font-weight: 600; color: var(--text2); margin-bottom: 5px; }
 .req { color: var(--red); }
-input[type=text] { width: 100%; padding: 8px 12px;
+input[type=text] { width: 100%; padding: 9px 12px;
   background: var(--surface); border: 1.5px solid var(--border2);
-  border-radius: var(--r); color: var(--text); font-family: var(--mono); font-size: 13px;
+  border-radius: var(--r); color: var(--text); font-family: var(--sans); font-size: 13px;
   outline: none; transition: border-color .14s, box-shadow .14s; }
-input[type=text]:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(59,91,219,.11); }
+input[type=text]:focus { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
 input[type=text]::placeholder { color: var(--text3); font-family: var(--sans); }
 input[type=checkbox] { width: 14px; height: 14px; accent-color: var(--blue); cursor: pointer; }
 
 /* ── 标签 ──────────────────────────────────── */
 .tag { display: inline-flex; align-items: center;
   padding: 2px 8px; border-radius: 5px; font-size: 11.5px; font-weight: 600; border: 1px solid transparent; }
-.t-contact  { background: var(--teal-light);   color: var(--teal);   border-color: #99E9F2; }
-.t-identity { background: var(--red-light);    color: #b81c1c;       border-color: var(--red-mid); }
-.t-amount   { background: var(--yellow-light); color: var(--yellow); border-color: var(--yellow-mid); }
-.t-network  { background: var(--purple-light); color: var(--purple); border-color: #C7B8F5; }
+.t-contact  { background: var(--teal-light);   color: var(--teal);   border-color: var(--green-mid); }
+.t-identity { background: var(--red-light);    color: var(--red);    border-color: var(--red-mid); }
+.t-amount   { background: var(--yellow-light); color: #8A6A3E; border-color: var(--yellow-mid); }
+.t-network  { background: var(--purple-light); color: var(--purple); border-color: rgba(74,109,140,.24); }
 .t-entity   { background: var(--blue-light);   color: var(--blue);   border-color: var(--blue-mid); }
-.t-custom   { background: var(--pink-light);   color: var(--pink);   border-color: #FFADD2; }
+.t-custom   { background: var(--pink-light);   color: var(--pink);   border-color: rgba(138,89,108,.24); }
 .t-default  { background: var(--bg2);          color: var(--text2);  border-color: var(--border2); }
-.t-def      { background: #E8F5E9; color: #2E7D32; border-color: #A5D6A7; }  /* definition 来源 */
-.t-sfx      { background: #E3F2FD; color: #1565C0; border-color: #90CAF9; }  /* suffix 来源 */
+.t-def      { background: #EEF3EF; color: #4E7462; border-color: rgba(78,116,98,.25); }  /* definition 来源 */
+.t-sfx      { background: #EEF2F4; color: #4A6D8C; border-color: rgba(74,109,140,.24); }  /* suffix 来源 */
+.conf-badge { display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 7px; border-radius: 5px; font-size: 11px; font-weight: 600;
+  border: 1px solid transparent; white-space: nowrap; }
+.conf-badge.high { background: var(--green-light); color: var(--green); border-color: var(--green-mid); }
+.conf-badge.review { background: var(--yellow-light); color: #8A6A3E; border-color: var(--yellow-mid); }
+.confidence-band { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;
+  padding: 12px 16px; background: #FCFBF8; border-bottom: 1px solid var(--border); }
+.confidence-card { border: 1px solid var(--border); border-radius: var(--r);
+  background: var(--surface); padding: 10px 12px; }
+.confidence-card strong { display: block; font-family: var(--display); font-size: 17px; color: var(--blue); line-height: 1.2; }
+.confidence-card span { display: block; font-size: 12px; color: var(--text2); margin-top: 3px; }
+.confidence-note { font-size: 12px; color: var(--text2); line-height: 1.55;
+  display: flex; align-items: center; border-left: 2px solid var(--yellow-mid); padding-left: 10px; }
 
 /* ── 扫描工具栏 ──────────────────────────────── */
 .stb { padding: 10px 16px; background: var(--surface2); border-bottom: 1px solid var(--border);
@@ -194,10 +219,10 @@ input[type=checkbox] { width: 14px; height: 14px; accent-color: var(--blue); cur
 .fnum { font-family: var(--mono); color: var(--blue); font-weight: 700; font-size: 14px; }
 .chips { display: flex; gap: 4px; flex-wrap: wrap; }
 .chip { display: inline-flex; align-items: center; gap: 3px; padding: 3px 10px; border-radius: 20px;
-  font-size: 12px; font-weight: 500; cursor: pointer; border: 1.5px solid var(--border2);
+  font-size: 12px; font-weight: 500; cursor: pointer; border: 1px solid var(--border2);
   color: var(--text2); background: var(--surface); transition: all .13s; user-select: none; }
 .chip:hover { border-color: var(--blue-mid); color: var(--blue); }
-.chip.on { background: var(--blue-light); border-color: var(--blue-mid); color: var(--blue); }
+.chip.on { background: #F7F4EB; border-color: var(--blue); color: var(--blue); }
 .chip-n { font-family: var(--mono); opacity: .65; font-size: 11px; }
 .stbr { margin-left: auto; display: flex; gap: 5px; }
 
@@ -236,9 +261,9 @@ input[type=checkbox] { width: 14px; height: 14px; accent-color: var(--blue); cur
    关联确认页专属样式
 ════════════════════════════════ */
 .alias-group-card {
-  background: var(--surface); border: 1.5px solid var(--border);
+  background: var(--surface); border: 1px solid var(--border);
   border-radius: var(--rl); margin-bottom: 14px; overflow: hidden;
-  box-shadow: var(--shadow-sm); transition: border-color .15s;
+  box-shadow: none; transition: border-color .15s;
 }
 .alias-group-card:hover { border-color: var(--blue-mid); }
 .alias-group-card.disabled { opacity: .5; }
@@ -265,7 +290,7 @@ input[type=checkbox] { width: 14px; height: 14px; accent-color: var(--blue); cur
   background: var(--surface2); border: 1px solid var(--border2); color: var(--text2);
 }
 .alias-pill.fullname { background: var(--blue-light); border-color: var(--blue-mid); color: var(--blue); }
-.alias-pill.alias    { background: #F3F0FF; border-color: #C7B8F5; color: var(--purple); }
+.alias-pill.alias    { background: var(--purple-light); border-color: rgba(74,109,140,.24); color: var(--purple); }
 .alias-pill.pronoun  { background: var(--yellow-light); border-color: var(--yellow-mid); color: var(--yellow); }
 .alias-pill .pill-del { cursor: pointer; opacity: .5; font-size: 13px; line-height: 1;
   margin-left: 1px; transition: opacity .12s; }
@@ -279,7 +304,7 @@ input[type=checkbox] { width: 14px; height: 14px; accent-color: var(--blue); cur
 .pronoun-btn {
   display: inline-flex; align-items: center; gap: 5px;
   padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 500;
-  cursor: pointer; border: 1.5px solid var(--border2);
+  cursor: pointer; border: 1px solid var(--border2);
   color: var(--text2); background: var(--surface); transition: all .13s;
   user-select: none;
 }
@@ -298,8 +323,8 @@ input[type=checkbox] { width: 14px; height: 14px; accent-color: var(--blue); cur
 /* ── 统计卡 ──────────────────────────────── */
 .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; margin-bottom: 20px; }
 .stc { background: var(--surface); border: 1px solid var(--border);
-  border-radius: var(--rl); padding: 16px 18px; box-shadow: var(--shadow-sm); }
-.stcn { font-family: var(--mono); font-size: 28px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+  border-radius: var(--rl); padding: 16px 18px; box-shadow: none; }
+.stcn { font-family: var(--display); font-size: 30px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
 .stcl { font-size: 12px; color: var(--text2); }
 
 /* ── 自定义规则 ──────────────────────────── */
@@ -321,15 +346,45 @@ input[type=checkbox] { width: 14px; height: 14px; accent-color: var(--blue); cur
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text2); }
 
 /* ── Hero ──────────────────────────────────── */
-.hero { background: linear-gradient(135deg, var(--blue) 0%, var(--purple) 100%);
-  border-radius: var(--rx); padding: 26px 30px; margin-bottom: 20px;
-  color: #fff; position: relative; overflow: hidden; }
+.hero { background: #0E2D4A;
+  border-radius: var(--rx); padding: 24px 28px; margin-bottom: 18px;
+  color: #fff; position: relative; overflow: hidden; box-shadow: none; }
 .hero::before { content: ''; position: absolute; inset: 0;
-  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/svg%3E"); }
-.hero-t { font-size: 19px; font-weight: 700; margin-bottom: 5px; }
-.hero-s { font-size: 13px; opacity: .85; }
+  background: linear-gradient(90deg, rgba(255,255,255,.08), transparent 52%); border: 1px solid rgba(255,255,255,.08); }
+.hero-main { position: relative; max-width: 720px; }
+.hero-kicker { font-family: var(--display); font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #C9BEA8; margin-bottom: 5px; }
+.hero-t { font-family: var(--display); font-size: 28px; font-weight: 700; margin-bottom: 7px; line-height: 1.45; letter-spacing: .02em; }
+.hero-s { font-size: 14px; opacity: .9; max-width: 620px; line-height: 1.75; }
+.hero-actions { display: flex; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.hero-note { font-size: 12px; opacity: .84; }
 .hero-ico { position: absolute; right: 26px; top: 50%; transform: translateY(-50%);
-  font-size: 52px; opacity: .14; }
+  width: 58px; height: 58px; color: rgba(189,176,149,.38); opacity: 1; }
+.hero .bs { color: #FFFFFF; background: linear-gradient(135deg, #4A708B, #2C4A6F);
+  border-color: rgba(255,255,255,.3); box-shadow: inset 0 1px 0 rgba(255,255,255,.2); }
+.hero .bs:hover:not(:disabled) { background: linear-gradient(135deg, #557D98, #345578); color: #FFFFFF; }
+.workflow-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
+.wf-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--rl);
+  padding: 13px 14px; box-shadow: none; }
+.wf-num { display: inline-flex; align-items: center; justify-content: center;
+  color: var(--blue); font-family: var(--display); font-weight: 700; font-size: 15px; margin-bottom: 8px; }
+.wf-num::after { content: "."; }
+.wf-title { font-family: var(--display); font-size: 14px; font-weight: 700; margin-bottom: 3px; }
+.wf-text { font-size: 12px; color: var(--text2); line-height: 1.5; }
+.trust-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 18px; }
+.trust-item { background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 10px 12px; font-size: 12px; color: var(--text2); }
+.trust-item strong { display: block; color: var(--text); font-size: 13px; margin-bottom: 2px; }
+.health-box { display: flex; align-items: center; gap: 8px; padding: 10px 12px;
+  background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r);
+  font-size: 12px; color: var(--text2); margin-bottom: 14px; flex-wrap: wrap; }
+.dep-badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px;
+  border-radius: 999px; border: 1px solid var(--border2); background: var(--surface);
+  font-size: 11px; color: var(--text2); }
+.dep-badge.ready { border-color: var(--green-mid); color: var(--green); background: var(--green-light); }
+.dep-badge.docx { border-color: rgba(78,116,98,.25); color: #4E7462; background: #EEF3EF; }
+.dep-badge.xlsx { border-color: rgba(74,109,140,.24); color: #4A6D8C; background: #EEF2F4; }
+.dep-badge.pdf { border-color: rgba(194,166,119,.34); color: #8A6A3E; background: #F7F0E0; }
+.dep-badge.missing { border-color: var(--yellow-mid); color: #8A6A3E; background: var(--yellow-light); }
 
 /* ── 通用 ──────────────────────────────────── */
 .help { font-size: 11.5px; color: var(--text3); margin-top: 5px; line-height: 1.7; }
@@ -337,6 +392,7 @@ code { font-family: var(--mono); font-size: 12px; background: var(--bg2);
   padding: 1px 5px; border-radius: 4px; color: var(--purple); border: 1px solid var(--border); }
 .empty { text-align: center; padding: 44px 20px; color: var(--text3); }
 .empty-ic { font-size: 36px; margin-bottom: 9px; }
+.empty-ic svg { width: 36px; height: 36px; stroke: currentColor; stroke-width: 1.5; fill: none; }
 .empty-tx { font-size: 13px; }
 .sep { border: none; border-top: 1px solid var(--border); margin: 18px 0; }
 .field { margin-bottom: 14px; }
@@ -362,8 +418,12 @@ code { font-family: var(--mono); font-size: 12px; background: var(--bg2);
 
 @media (max-width: 960px) {
   .sidebar { display: none; }
+  .topbar { padding: 0 14px; }
+  .topbar-mid { display: none; }
   .content { padding: 18px 16px; }
   .crf { grid-template-columns: 1fr 1fr; }
+  .workflow-grid, .trust-strip { grid-template-columns: 1fr; }
+  .confidence-band { grid-template-columns: 1fr; }
   .stats-row { grid-template-columns: 1fr 1fr; }
   .th, .ir { grid-template-columns: 36px 1fr 100px 0 58px; }
   .th > :nth-child(4), .ir > :nth-child(4) { display: none; }
@@ -375,35 +435,42 @@ code { font-family: var(--mono); font-size: 12px; background: var(--bg2);
 <!-- ── 顶栏 ───────────────────────────────── -->
 <header class="topbar">
   <div class="logo">
-    <div class="logo-mark">🔒</div>
+    <div class="logo-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M12 4v16M7 7h10M6 7l-3 6h6L6 7Zm12 0l-3 6h6l-3-6ZM8 20h8"/></svg>
+    </div>
     隐私脱敏工具
   </div>
   <div class="topbar-mid">
     <nav class="steps">
-      <button class="sb active" onclick="go('p1')" id="sb1"><span class="sn">1</span>路径配置</button>
-      <button class="sb" onclick="go('p2')" id="sb2"><span class="sn">2</span>关联确认</button>
-      <button class="sb" onclick="go('p3')" id="sb3"><span class="sn">3</span>扫描筛选</button>
-      <button class="sb" onclick="go('p4')" id="sb4"><span class="sn">4</span>自定义规则</button>
-      <button class="sb" onclick="go('p5')" id="sb5"><span class="sn">5</span>执行导出</button>
+      <button class="sb active" onclick="go('p1')" id="sb1"><span class="sn">1</span>选择文件</button>
+      <button class="sb" onclick="go('p2')" id="sb2"><span class="sn">2</span>确认主体</button>
+      <button class="sb" onclick="go('p3')" id="sb3"><span class="sn">3</span>审核脱敏</button>
+      <button class="sb" onclick="go('p4')" id="sb4"><span class="sn">4</span>补充规则</button>
+      <button class="sb" onclick="go('p5')" id="sb5"><span class="sn">5</span>导出副本</button>
     </nav>
   </div>
-  <span class="vbadge">v4.0</span>
+  <span class="status-pill" id="serviceStatus"><span class="status-dot"></span><span>检查服务中</span></span>
+  <span class="vbadge">v4.1</span>
 </header>
 
 <div class="layout">
   <!-- ── 侧边栏 ── -->
   <aside class="sidebar">
     <div class="sbs">操作流程</div>
-    <div class="nl active" onclick="go('p1')" id="nl1"><span class="ni">📁</span>路径配置</div>
-    <div class="nl" onclick="go('p2')" id="nl2"><span class="ni">🔗</span>关联确认<span class="nbadge" id="nbAssoc">—</span></div>
-    <div class="nl" onclick="go('p3')" id="nl3"><span class="ni">🔍</span>扫描筛选<span class="nbadge" id="nbScan">—</span></div>
-    <div class="nl" onclick="go('p4')" id="nl4"><span class="ni">⚙️</span>自定义规则<span class="nbadge" id="nbRules">0</span></div>
-    <div class="nl" onclick="go('p5')" id="nl5"><span class="ni">✅</span>执行导出</div>
+    <div class="nl active" onclick="go('p1')" id="nl1"><span class="ni"><svg viewBox="0 0 24 24"><path d="M4 6h6l2 3h8v9H4V6Z"/></svg></span>选择文件</div>
+    <div class="nl" onclick="go('p2')" id="nl2"><span class="ni"><svg viewBox="0 0 24 24"><path d="M8 12h8M9 8h6M9 16h6M5 4h14v16H5V4Z"/></svg></span>确认主体<span class="nbadge" id="nbAssoc">—</span></div>
+    <div class="nl" onclick="go('p3')" id="nl3"><span class="ni"><svg viewBox="0 0 24 24"><path d="M10.5 17a6.5 6.5 0 1 1 4.6-1.9L20 20"/></svg></span>审核脱敏<span class="nbadge" id="nbScan">—</span></div>
+    <div class="nl" onclick="go('p4')" id="nl4"><span class="ni"><svg viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg></span>补充规则<span class="nbadge" id="nbRules">0</span></div>
+    <div class="nl" onclick="go('p5')" id="nl5"><span class="ni"><svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6V4Z"/><path d="M15 4v4h4M8.5 14l2.2 2.2 4.8-5"/></svg></span>导出副本</div>
     <div class="sbs">快捷操作</div>
-    <div class="nl" onclick="rescan()"><span class="ni">🔄</span>重新扫描</div>
+    <div class="nl" onclick="rescan()"><span class="ni"><svg viewBox="0 0 24 24"><path d="M19 8a7 7 0 1 0 1 6M19 8V4M19 8h-4"/></svg></span>重新扫描</div>
     <div class="sb-foot">
-      <div><span class="offline-dot"></span>完全本地 · 数据不出机</div>
-      <div>Windows / macOS / Linux</div>
+      <div class="foot-row"><span><span class="offline-dot"></span>本地处理</span><span>不覆盖原件</span></div>
+      <div class="foot-row"><span>Word</span><span>Excel</span><span>PDF</span></div>
+      <div class="sidebar-emblem" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M6 5h9a3 3 0 0 1 3 3v11H9a3 3 0 0 0-3 3V5Z"/><path d="M6 5H4v16h2M10 9h5M10 13h5"/></svg>
+        <span>LEX LOCALIS</span>
+      </div>
     </div>
   </aside>
 
@@ -413,33 +480,60 @@ code { font-family: var(--mono); font-size: 12px; background: var(--bg2);
     <!-- ════ P1：路径配置 ════ -->
     <div class="page visible" id="p1">
       <div class="hero">
-        <div class="hero-t">开始脱敏处理</div>
-        <div class="hero-s">填写路径后，工具将先提取合同定义段落，再进行全文扫描</div>
-        <div class="hero-ico">🔒</div>
+        <div class="hero-main">
+          <div class="hero-kicker">Local Legal De-identification</div>
+          <div class="hero-t">把法律文件脱敏成可分享副本</div>
+          <div class="hero-s">先扫描候选敏感信息，再由你确认，最后导出副本。原始文件默认不会被覆盖。</div>
+          <div class="hero-actions">
+            <button class="btn bs btn-xl" onclick="document.getElementById('inPath').focus()">选择或粘贴文件路径</button>
+            <span class="hero-note"><span class="offline-dot"></span>全部在本机浏览器和本地服务中完成</span>
+          </div>
+        </div>
+        <div class="hero-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M6 5h9a3 3 0 0 1 3 3v11H9a3 3 0 0 0-3 3V5Z"/><path d="M6 5H4v16h2M10 9h5M10 13h5"/></svg>
+        </div>
       </div>
+
+      <div class="workflow-grid">
+        <div class="wf-card"><div class="wf-num">1</div><div class="wf-title">选择文件</div><div class="wf-text">支持单个文件或文件夹批量处理。</div></div>
+        <div class="wf-card"><div class="wf-num">2</div><div class="wf-title">确认主体</div><div class="wf-text">检查公司全称、简称、甲乙方和代词。</div></div>
+        <div class="wf-card"><div class="wf-num">3</div><div class="wf-title">审核候选</div><div class="wf-text">逐类确认要替换和要保留的内容。</div></div>
+        <div class="wf-card"><div class="wf-num">4</div><div class="wf-title">导出副本</div><div class="wf-text">生成脱敏文件和处理报告。</div></div>
+      </div>
+
+      <div class="trust-strip">
+        <div class="trust-item"><strong>隐私边界清楚</strong>本地服务运行在 127.0.0.1，不需要上传文件。</div>
+        <div class="trust-item"><strong>人工复核优先</strong>低置信度内容先进入候选列表，不直接替你决定。</div>
+        <div class="trust-item"><strong>保留原始文件</strong>导出到新目录，便于回看和复核。</div>
+      </div>
+
       <div class="card">
-        <div class="ch"><span class="ci">📁</span><span class="ct">输入 / 输出路径</span></div>
+        <div class="ch"><span class="ci"><svg viewBox="0 0 24 24"><path d="M4 6h6l2 3h8v9H4V6Z"/></svg></span><span class="ct">本次处理文件</span></div>
         <div class="cb">
+          <div class="health-box" id="healthBox">
+            <span class="status-dot"></span>
+            <span>正在读取本地服务状态…</span>
+          </div>
           <div class="alert ai">
-            <span class="aico">💡</span>
-            <span>支持单个文件（.docx/.xlsx/.pdf）或文件夹（批量处理）。<strong>工具先扫描前几页提取"以下简称"定义，再进行全文脱敏</strong>，不覆盖原文件。</span>
+            <span class="aico"><svg viewBox="0 0 24 24"><path d="M12 4a6 6 0 0 0-3 11.2V18h6v-2.8A6 6 0 0 0 12 4Z"/><path d="M9.5 21h5M10 18h4"/></svg></span>
+            <span>把文件或文件夹路径粘贴进来即可。工具会先识别“以下简称”“甲方/乙方”等主体关系，再进入候选敏感信息审核。</span>
           </div>
           <div class="field">
             <div class="fl">输入路径 <span class="req">*</span></div>
-            <input type="text" id="inPath" placeholder="Windows: C:\Documents\合同\    macOS: /Users/me/contracts/" />
+            <input type="text" id="inPath" placeholder="例如 /Users/me/contracts/sample.docx 或 /Users/me/contracts/" />
           </div>
           <div class="field">
             <div class="fl">输出路径（留空自动创建 desensitized_output）</div>
             <input type="text" id="outPath" placeholder="留空即可" />
           </div>
           <div style="display:flex;gap:10px;align-items:center;margin-top:6px">
-            <button class="btn bp btn-xl" onclick="doPrescan()">🔍 保存并预扫描定义</button>
-            <span style="font-size:12px;color:var(--text3)"><span class="offline-dot"></span>完全离线处理</span>
+            <button class="btn bp btn-xl" onclick="doPrescan()">开始扫描并进入人工确认</button>
+            <span style="font-size:12px;color:var(--text3)">下一步会显示可疑主体和敏感词候选</span>
           </div>
         </div>
       </div>
       <div class="card">
-        <div class="ch"><span class="ci">📋</span><span class="ct">识别能力一览</span><span class="cs">13 类内置 + 自定义</span></div>
+        <div class="ch"><span class="ci"><svg viewBox="0 0 24 24"><path d="M7 4h10v16H7V4Z"/><path d="M10 8h4M10 12h4M10 16h3"/></svg></span><span class="ct">当前识别范围</span><span class="cs">内置规则 + 人工补充</span></div>
         <div class="cb" id="builtinGrid" style="display:flex;flex-wrap:wrap;gap:6px"></div>
       </div>
     </div>
@@ -460,7 +554,7 @@ code { font-family: var(--mono); font-size: 12px; background: var(--bg2);
       <div id="assocList"></div>
 
       <div id="assocEmpty" class="empty" style="display:none">
-        <div class="empty-ic">📄</div>
+        <div class="empty-ic"><svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6V4Z"/><path d="M15 4v4h4"/></svg></div>
         <div class="empty-tx">未检测到公司/机构定义，请直接进入扫描步骤</div>
       </div>
 
@@ -480,25 +574,27 @@ code { font-family: var(--mono); font-size: 12px; background: var(--bg2);
           <span style="font-size:12px;color:var(--text2)">条（已去重）</span>
           <div class="chips" id="typeChips"></div>
           <div class="stbr">
+            <button class="btn bg btn-sm" onclick="selRecommended()">按置信度推荐</button>
             <button class="btn bg btn-sm" onclick="selAll(true)">全选</button>
             <button class="btn bg btn-sm" onclick="selAll(false)">全不选</button>
           </div>
         </div>
+        <div class="confidence-band" id="confidenceBand"></div>
         <div class="th"><div></div><div>原始内容 → 替换为</div><div>类型</div><div>上下文</div><div style="text-align:center">次数</div></div>
         <div id="itemsList"></div>
       </div>
       <div id="scanEmpty" class="empty" style="display:none">
-        <div class="empty-ic">🎉</div><div class="empty-tx">未发现隐私信息</div>
+        <div class="empty-ic"><svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 6"/></svg></div><div class="empty-tx">未发现隐私信息</div>
       </div>
     </div>
 
     <!-- ════ P4：自定义规则 ════ -->
     <div class="page" id="p4">
       <div class="card">
-        <div class="ch"><span class="ci">➕</span><span class="ct">新增自定义规则</span></div>
+        <div class="ch"><span class="ci"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span class="ct">新增自定义规则</span></div>
         <div class="cb">
           <div class="alert ai">
-            <span class="aico">💡</span>
+            <span class="aico"><svg viewBox="0 0 24 24"><path d="M12 4a6 6 0 0 0-3 11.2V18h6v-2.8A6 6 0 0 0 12 4Z"/><path d="M9.5 21h5M10 18h4"/></svg></span>
             <span>使用正则匹配特殊隐私内容。例如匹配项目编号 <code>PRJ-\d{4}</code>，添加后点击「应用并重新扫描」生效。</span>
           </div>
           <div class="crf">
@@ -511,9 +607,9 @@ code { font-family: var(--mono); font-size: 12px; background: var(--bg2);
         </div>
       </div>
       <div class="card">
-        <div class="ch"><span class="ci">📋</span><span class="ct">已配置规则</span></div>
+        <div class="ch"><span class="ci"><svg viewBox="0 0 24 24"><path d="M7 4h10v16H7V4Z"/><path d="M10 8h4M10 12h4M10 16h3"/></svg></span><span class="ct">已配置规则</span></div>
         <div class="cb" style="padding:12px" id="ruleList">
-          <div class="empty" style="padding:26px"><div class="empty-ic" style="font-size:26px">📭</div><div class="empty-tx">暂无</div></div>
+          <div class="empty" style="padding:26px"><div class="empty-ic" style="font-size:26px"><svg viewBox="0 0 24 24"><path d="M4 7h16v10H4V7Z"/><path d="M4 7l4 5h8l4-5"/></svg></div><div class="empty-tx">暂无</div></div>
         </div>
       </div>
       <div style="display:flex;justify-content:flex-end"><button class="btn bp btn-lg" onclick="rescan()">🔄 应用并重新扫描</button></div>
@@ -523,15 +619,15 @@ code { font-family: var(--mono); font-size: 12px; background: var(--bg2);
     <div class="page" id="p5">
       <div id="prePro">
         <div class="card">
-          <div class="ch"><span class="ci">📊</span><span class="ct">脱敏摘要</span></div>
+          <div class="ch"><span class="ci"><svg viewBox="0 0 24 24"><path d="M5 19V9M12 19V5M19 19v-7"/></svg></span><span class="ct">脱敏摘要</span></div>
           <div class="cb" id="sumEl">
             <div class="empty" style="padding:26px"><div class="empty-tx" style="color:var(--text2)">请先完成扫描步骤</div></div>
           </div>
         </div>
         <div class="card">
-          <div class="ch"><span class="ci">🚀</span><span class="ct">执行导出</span></div>
+          <div class="ch"><span class="ci"><svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6V4Z"/><path d="M15 4v4h4M8.5 14l2.2 2.2 4.8-5"/></svg></span><span class="ct">执行导出</span></div>
           <div class="cb">
-            <div class="alert aw"><span class="aico">⚠️</span><span>脱敏结果将输出到新目录，<strong>不修改原始文件</strong>。</span></div>
+            <div class="alert aw"><span class="aico"><svg viewBox="0 0 24 24"><path d="M12 5l8 14H4L12 5Z"/><path d="M12 10v4M12 17h.01"/></svg></span><span>脱敏结果将输出到新目录，<strong>不修改原始文件</strong>。</span></div>
             <button class="btn bs btn-xl" id="btnPro" onclick="doProcess()">✅ 开始执行脱敏导出</button>
           </div>
         </div>
@@ -539,7 +635,7 @@ code { font-family: var(--mono); font-size: 12px; background: var(--bg2);
       <div id="donePro" style="display:none">
         <div class="stats-row" id="statsRow"></div>
         <div class="card">
-          <div class="ch"><span class="ci">📄</span><span class="ct">文件明细</span></div>
+          <div class="ch"><span class="ci"><svg viewBox="0 0 24 24"><path d="M6 4h9l3 3v13H6V4Z"/><path d="M15 4v4h4"/></svg></span><span class="ct">文件明细</span></div>
           <div class="cb" style="padding:12px" id="fileRes"></div>
         </div>
         <button class="btn bg btn-lg" onclick="resetAll()">🔄 处理新文件</button>
@@ -564,6 +660,7 @@ const S = {
   disabledOriginals: new Set(),
   filterType: 'all',
   customRules: [],
+  health: null,
 };
 
 /* ── 规则标签/颜色 ── */
@@ -643,6 +740,30 @@ function renderBuiltin() {
       <span style="font-family:var(--mono);font-size:11px;color:var(--text3)">${esc(EXAMPLES[t]||'')}</span>
     </div>`).join('')}
   `).join('');
+}
+
+async function loadHealth() {
+  const data = await get('/api/health');
+  S.health = data;
+  const service = document.getElementById('serviceStatus');
+  const serviceText = service.querySelector('span:last-child');
+  const deps = data.dependencies || {};
+  const depItems = Object.entries(deps);
+  const readyCount = depItems.filter(([, item]) => item.ready).length;
+  const allReady = depItems.length > 0 && readyCount === depItems.length;
+
+  service.className = 'status-pill ' + (data.ready ? 'ready' : 'warn');
+  serviceText.textContent = data.ready ? '本地服务已就绪' : '缺少文件读取组件';
+
+  const box = document.getElementById('healthBox');
+  box.innerHTML = `
+    <span class="status-dot" style="background:${data.ready ? 'var(--green)' : 'var(--yellow)'}"></span>
+    <strong style="color:var(--text)">本地服务 ${esc(data.version || '')}</strong>
+    <span>${allReady ? 'Word / Excel / PDF 读取组件均可用' : `已启用 ${readyCount}/${depItems.length} 个文件读取组件`}</span>
+    ${depItems.map(([key, item]) => `
+      <span class="dep-badge ${key} ${item.ready ? 'ready' : 'missing'}">${item.ready ? 'OK' : '缺少'} ${esc(item.label)}</span>
+    `).join('')}
+  `;
 }
 
 /* ═══════════════════════════════════════════
@@ -820,7 +941,13 @@ async function doScan() {
   const data = await get('/api/scan_results');
   S.groups = data.groups || [];
   S.enabledTypes = new Set(S.groups.map(g => g.type));
+  S.groups.forEach(g => {
+    g.items.forEach(i => {
+      if (i.default_enabled === false) S.disabledOriginals.add(i.original);
+    });
+  });
   const total = data.total || 0;
+  const cstats = confidenceStats();
 
   const nb = document.getElementById('nbScan');
   nb.textContent = total > 0 ? total : '0';
@@ -830,9 +957,10 @@ async function doScan() {
     setScanStatus('ready', '扫描完成 — 未发现隐私信息');
     document.getElementById('scanEmpty').style.display = 'block';
   } else {
-    setScanStatus('ready', `扫描完成，共 ${total} 条唯一隐私信息`);
+    setScanStatus('ready', `扫描完成，共 ${total} 条唯一隐私信息；默认勾选 ${cstats.high} 条，待人工确认 ${cstats.review} 条`);
     document.getElementById('fnum').textContent = total;
     document.getElementById('scanCard').style.display = 'block';
+    renderConfidenceBand();
     renderChips(); renderItems(); updateSum();
   }
 }
@@ -859,6 +987,37 @@ function renderChips() {
 }
 function setFilter(t) { S.filterType = t; renderChips(); renderItems(); }
 
+function confidenceStats(groups = S.groups) {
+  const stats = { high: 0, review: 0, enabled: 0, total: 0 };
+  groups.forEach(g => {
+    const te = S.enabledTypes.has(g.type);
+    g.items.forEach(i => {
+      stats.total++;
+      if (i.confidence === 'high') stats.high++; else stats.review++;
+      if (te && !S.disabledOriginals.has(i.original)) stats.enabled++;
+    });
+  });
+  return stats;
+}
+
+function renderConfidenceBand() {
+  const el = document.getElementById('confidenceBand');
+  if (!el) return;
+  const stats = confidenceStats();
+  el.innerHTML = `
+    <div class="confidence-card"><strong>${stats.high}</strong><span>高置信度候选（默认勾选）</span></div>
+    <div class="confidence-card"><strong>${stats.review}</strong><span>人工确认候选（默认不勾选）</span></div>
+    <div class="confidence-note">当前策略：身份证、邮箱、手机号、统一社会信用代码默认脱敏；公司简称、甲乙方、人名、地址等先人工确认。</div>
+  `;
+}
+
+function confidenceBadge(item) {
+  const high = item.confidence === 'high';
+  const label = item.confidence_label || (high ? '高置信度' : '需人工确认');
+  const reason = item.confidence_reason || '';
+  return `<span class="conf-badge ${high ? 'high' : 'review'}" title="${esc(reason)}">${esc(label)}</span>`;
+}
+
 function renderItems() {
   const el = document.getElementById('itemsList');
   const gs = S.filterType === 'all' ? S.groups : S.groups.filter(g => g.type === S.filterType);
@@ -869,6 +1028,7 @@ function renderItems() {
 function renderGrp(g) {
   const te = S.enabledTypes.has(g.type);
   const tc = TAG_CLS[g.type] || 't-default';
+  const stats = confidenceStats([g]);
   return `
   <div class="gh" onclick="toggleGC('gc-${g.type}','ga-${g.type}')">
     <span class="garrow" id="ga-${g.type}">▼</span>
@@ -876,6 +1036,7 @@ function renderGrp(g) {
            onclick="event.stopPropagation();toggleType('${g.type}',this.checked)">
     <span class="gn">${esc(LABELS[g.type]||g.type)}</span>
     <span class="gc">${g.items.length} 项</span>
+    <span class="gc">${stats.high} 默认 / ${stats.review} 待确认</span>
     <div class="gbtns" onclick="event.stopPropagation()">
       <button class="btn bg btn-sm" onclick="grpSel('${g.type}',true)">全选</button>
       <button class="btn bg btn-sm" onclick="grpSel('${g.type}',false)">全不选</button>
@@ -909,7 +1070,10 @@ function renderItem(type, item, te) {
       <span class="repl">${esc(item.replacement)}</span>
       ${grpBadge}
     </div>
-    <div><span class="tag ${tc}">${esc(LABELS[type]||type)}</span></div>
+    <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-start">
+      <span class="tag ${tc}">${esc(LABELS[type]||type)}</span>
+      ${confidenceBadge(item)}
+    </div>
     <div class="ctx">${ctxH}</div>
     <div style="text-align:center"><span class="cnt">×${item.count}</span></div>
   </div>`;
@@ -941,12 +1105,20 @@ function grpSel(type, checked) {
   const g = S.groups.find(x => x.type === type);
   if (!g) return;
   g.items.forEach(i => { if (!checked) S.disabledOriginals.add(i.original); else S.disabledOriginals.delete(i.original); });
-  renderItems(); updateSum();
+  renderConfidenceBand(); renderItems(); updateSum();
 }
 function selAll(checked) {
   if (checked) { S.disabledOriginals.clear(); S.groups.forEach(g => S.enabledTypes.add(g.type)); }
   else S.groups.forEach(g => g.items.forEach(i => S.disabledOriginals.add(i.original)));
-  renderItems(); updateSum();
+  renderConfidenceBand(); renderItems(); updateSum();
+}
+function selRecommended() {
+  S.disabledOriginals.clear();
+  S.groups.forEach(g => {
+    S.enabledTypes.add(g.type);
+    g.items.forEach(i => { if (i.default_enabled === false) S.disabledOriginals.add(i.original); });
+  });
+  renderConfidenceBand(); renderItems(); updateSum();
 }
 
 /* ═══════════════════════════════════════════
@@ -1097,6 +1269,7 @@ function toast(msg, type='info') {
 }
 
 /* ── 初始化 ── */
+loadHealth();
 renderBuiltin();
 renderRules();
 </script>
