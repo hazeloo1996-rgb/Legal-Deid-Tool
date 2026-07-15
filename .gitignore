@@ -1,0 +1,5 @@
+spacy_env/
+dist/
+build/
+*.spec
+__pycache__/
