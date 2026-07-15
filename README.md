@@ -1,3 +1,7 @@
+[![Local Execution](https://img.shields.io/badge/Data-Local_Only-success.svg)](#)
+[![Compliance](https://img.shields.io/badge/Compliance-PIPL%20%2F%20GDPR-blue.svg)](#)
+[![UI](https://img.shields.io/badge/UI-Web_Interface-orange.svg)](#)
+
 # 🛡️ Legal-Deid-Tool: 法律文档本地化脱敏工具
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
